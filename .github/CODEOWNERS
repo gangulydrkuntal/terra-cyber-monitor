@@ -1,0 +1,4 @@
+# Every change needs the owner's review. Workflows, scripts and ownership files above all.
+*                @gangulydrkuntal
+/.github/        @gangulydrkuntal
+/pipeline/       @gangulydrkuntal
