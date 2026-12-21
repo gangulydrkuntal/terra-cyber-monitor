@@ -3,7 +3,7 @@
 // other than the repository owner, so the PR cannot be merged until the owner reviews it.
 
 const MARK = '<!-- pr-guard-report -->';
-const TRUSTED_DOMAINS = ['github.com', 'githubusercontent.com', 'cyberoutages.com', 'cdn.jsdelivr.net', 'unpkg.com',
+const TRUSTED_DOMAINS = ['github.com', 'githubusercontent.com', 'githubapp.com', 'cyberoutages.com', 'cdn.jsdelivr.net', 'unpkg.com',
   'npmjs.org', 'pypi.org', 'naturalearthdata.com', 'arcgis.com', 'arxiv.org', 'cambridge.org', 'mdpi.com', 'claude.ai', 'claude.com', 'anthropic.com'];
 
 const RULES = [
@@ -31,6 +31,7 @@ module.exports = async ({github, context, core}) => {
   const {owner, repo} = context.repo;
   const findings = [];
   const add = (w, msg) => findings.push({w, msg});
+  const notes = [];
 
   // ---- who opened it
   const login = pr.user.login;
@@ -38,14 +39,19 @@ module.exports = async ({github, context, core}) => {
   const isOwner = assoc === 'OWNER' || login === owner;
   let user = null;
   try { user = (await github.rest.users.getByUsername({username: login})).data; } catch {}
-  if (user) {
+  // GitHub's own update bot, opening a branch inside this repo (not a fork): skip the stranger checks,
+  // but still screen every changed file below.
+  const sameRepo = pr.head.repo && pr.head.repo.full_name === pr.base.repo.full_name;
+  const trustedBot = sameRepo && user && user.type === 'Bot' && ['dependabot[bot]', 'github-actions[bot]'].includes(login);
+  if (trustedBot) notes.push(`Opened by GitHub's own bot (${login}) from a branch in this repo`);
+  if (user && !trustedBot) {
     const ageDays = (Date.now() - new Date(user.created_at)) / 864e5;
     if (ageDays < 30) add(3, `Account is only ${Math.round(ageDays)} days old`);
     else if (ageDays < 180) add(1, `Account is ${Math.round(ageDays)} days old`);
     if (user.type === 'Bot' || /\[bot\]$|bot$/i.test(login)) add(1, 'Opened by a bot account');
     if ((user.public_repos || 0) === 0 && (user.followers || 0) === 0) add(1, 'Account has no public repositories or followers');
   }
-  if (['FIRST_TIME_CONTRIBUTOR', 'FIRST_TIMER', 'NONE'].includes(assoc)) add(2, `First-time or outside contributor (${assoc.toLowerCase().replace(/_/g, ' ')})`);
+  if (!trustedBot && ['FIRST_TIME_CONTRIBUTOR', 'FIRST_TIMER', 'NONE'].includes(assoc)) add(2, `First-time or outside contributor (${assoc.toLowerCase().replace(/_/g, ' ')})`);
   if (pr.head.repo && pr.head.repo.full_name !== pr.base.repo.full_name) add(1, 'Comes from a fork');
 
   // ---- what it changes
@@ -97,7 +103,7 @@ module.exports = async ({github, context, core}) => {
   const body = `${MARK}
 ### ${icon} PR guard: ${level.toUpperCase()} risk (score ${score})
 
-Opened by **${login}** (${assoc.toLowerCase().replace(/_/g, ' ')}) · ${files.length} file(s) changed${aiSuspect ? ' · **possible AI/prompt-injection content**' : ''}
+Opened by **${login}** (${assoc.toLowerCase().replace(/_/g, ' ')}) · ${files.length} file(s) changed${aiSuspect ? ' · **possible AI/prompt-injection content**' : ''}${notes.length ? '\n\n' + notes.join('\n') : ''}
 
 ${findings.length ? `| Weight | Finding |\n|---|---|\n${rows}` : 'No risk signals found.'}
 

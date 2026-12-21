@@ -19,6 +19,8 @@ concurrency:
 
 jobs:
   guard:
+    # Labels the guard sets itself would otherwise re-trigger it; only the owner's approval label matters.
+    if: (github.event.action != 'labeled' && github.event.action != 'unlabeled') || github.event.label.name == 'guard:owner-approved'
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
