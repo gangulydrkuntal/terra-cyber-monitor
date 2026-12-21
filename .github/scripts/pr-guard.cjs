@@ -62,7 +62,7 @@ module.exports = async ({github, context, core}) => {
     for (const [id, w, desc, rx] of RULES) if (rx.test(text)) { const h = hits.get(id) || {w, desc, where: new Set()}; h.where.add(where); hits.set(id, h); }
     for (const m of text.matchAll(/https?:\/\/([a-z0-9.-]+\.[a-z]{2,})/gi)) {
       const d = m[1].toLowerCase();
-      if (!TRUSTED_DOMAINS.some(t => d === t || d.endsWith('.' + t))) domains.add(d);
+      if (d !== `${owner.toLowerCase()}.github.io` && !TRUSTED_DOMAINS.some(t => d === t || d.endsWith('.' + t))) domains.add(d);
     }
   };
   scan(`${pr.title}\n${pr.body || ''}`, 'PR title/description');
