@@ -10,7 +10,7 @@ const count = (arr, f) => { const m = {}; arr.forEach(d => { const k = typeof f 
 const pct = v => `${Math.round(v * 100)}%`;
 const FILTER_FIELDS = [
   ['region', 'Region'], ['country', 'Country'], ['sectorGroup', 'Sector'], ['family', 'Attack family'], ['vector', 'Attack vector'],
-  ['type', 'Incident type'], ['severity', 'Severity'], ['outage', 'Service outage'], ['precision', 'Location precision'], ['actor', 'Threat actor'],
+  ['type', 'Incident type'], ['severity', 'Severity'], ['outage', 'Service outage'], ['precision', 'Location precision'], ['actor', 'Threat actor'], ['strength', 'Source strength'],
 ];
 const PRESETS = [['Last 7 days', 7], ['Last 30 days', 30], ['Last 90 days', 90], ['Last 6 months', 182], ['All time', 0]];
 const LAYER_LABELS = {points: 'Incidents', heat: 'Heatmap (KDE)', hex: '3D hex density', choropleth: 'Country totals', gistar: 'Hot & cold spots (Gi*)', clusters: 'Clusters (DBSCAN)', risk: 'Predicted risk (next 30 d)'};

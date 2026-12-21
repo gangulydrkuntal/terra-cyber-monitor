@@ -27,6 +27,9 @@ export const SECTOR_COLORS = {
 export const sectorKey = d => SECTOR_COLORS[d.sectorGroup] ? d.sectorGroup : 'Other sectors';
 export const groupColor = (d, groupBy) => groupBy === 'sector' ? SECTOR_COLORS[sectorKey(d)] : FAMILY_COLORS[family(d)];
 
+// single-source and list-only incidents are drawn as hollow rings
+const THIN = new Set(['List entry only', 'News only', "Victim's own statement only"]);
+
 // diverging: cold (blue) <- gray -> hot (red)
 const GI = {3: [235, 70, 70, 210], 2: [240, 120, 100, 175], 1: [245, 170, 150, 140], 0: [90, 98, 110, 0],
   '-1': [150, 190, 245, 140], '-2': [90, 150, 235, 175], '-3': [40, 110, 225, 210]};
@@ -92,10 +95,10 @@ export default function MapPanel({world, incidents, positions, layers, mode, gi,
     L.push(new ScatterplotLayer({
       id: 'points', data: geo, pickable: true, stroked: true, radiusUnits: 'pixels',
       getPosition: pos, getRadius: d => d.severity === 'Major' ? 6 : 3.6, radiusMinPixels: 2.5,
-      getFillColor: d => [...groupColor(d, groupBy), selected && selected.id === d.id ? 255 : 215],
-      getLineColor: d => selected && selected.id === d.id ? [255, 255, 255, 255] : [8, 14, 26, 200],
+      getFillColor: d => [...groupColor(d, groupBy), selected && selected.id === d.id ? 255 : THIN.has(d.strength) ? 40 : 215],
+      getLineColor: d => selected && selected.id === d.id ? [255, 255, 255, 255] : THIN.has(d.strength) ? [...groupColor(d, groupBy), 255] : [8, 14, 26, 200],
       lineWidthUnits: 'pixels', getLineWidth: d => selected && selected.id === d.id ? 2 : 1,
-      updateTriggers: {getFillColor: [selected, groupBy], getLineColor: selected, getLineWidth: selected, getPosition: positions},
+      updateTriggers: {getFillColor: [selected, groupBy], getLineColor: [selected, groupBy], getLineWidth: selected, getPosition: positions},
       transitions: {getPosition: 500},
     }));
     const ph = tick % 1.6 / 1.6;
@@ -111,7 +114,7 @@ export default function MapPanel({world, incidents, positions, layers, mode, gi,
   const tooltip = ({object, layer}) => {
     if (!object || !layer) return null;
     const box = html => ({html, style: {background: 'rgba(10,16,30,0.96)', color: '#e8edf5', border: '1px solid rgba(255,255,255,.12)', borderRadius: '8px', fontSize: '12px', padding: '8px 10px', maxWidth: '320px'}});
-    if (layer.id === 'points') return box(`<b>${e(object.victim)}</b><br/>${e(object.date)} · ${e(object.place)}<br/><span style="color:#8d99ae">${e(object.sectorGroup)} · ${e(object.vector)}</span><br/>${e(object.what.slice(0, 140))}`);
+    if (layer.id === 'points') return box(`<b>${e(object.victim)}</b><br/>${e(object.date)} · ${e(object.place)}<br/><span style="color:#8d99ae">${e(object.sectorGroup)} · ${e(object.vector)}<br/>${e(object.strength || '')}</span><br/>${e(object.what.slice(0, 140))}`);
     if (layer.id === 'hex') return box(`<b>${object.count ?? object.points?.length}</b> incidents in this hexagon`);
     if (layer.id === 'gistar') return box(`<b>${object.cls > 0 ? 'Hot' : 'Cold'} spot</b> (${object.conf}% confidence, FDR-corrected)<br/>Gi* z = ${object.z.toFixed(2)} · ${object.n} incidents in cell${object.label ? `<br/>Trend: <b>${e(object.label)}</b>` : ''}`);
     if (layer.id === 'clusters') return box(`<b>Cluster C${object.id + 1}</b>: ${object.n} incidents<br/>${e(object.sectors.map(s => s[0] + ' ' + s[1]).join(', '))}`);

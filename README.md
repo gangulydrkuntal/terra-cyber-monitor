@@ -14,7 +14,7 @@ Once Pages is on, the site is at https://gangulydrkuntal.github.io/terra-cyber-m
 | Area | Tools |
 |---|---|
 | Map | 2D map and 3D globe, incident points (pulsing rings for the last 3 days and live arrivals), KDE heatmap, 3D hexagon density, country choropleth, fly-to on click, month-by-month playback |
-| Filters | date range, region, country, sector, attack family, vector, incident type, severity, outage, location precision, threat actor, free-text search; every chart and model re-runs on the filtered data; click bars to cross-filter |
+| Filters | date range, region, country, sector, attack family, vector, incident type, severity, outage, location precision, threat actor, source strength, free-text search; every chart and model re-runs on the filtered data; click bars to cross-filter |
 | Spatial analysis | Getis-Ord Gi* hot and cold spots with FDR correction, emerging hot-spot trends (Mann–Kendall), global Moran's I, DBSCAN clustering with great-circle distance |
 | ML and prediction | place × sector risk for the next 30 days (gradient boosting, logistic regression and ensemble, backtested against a recent-activity baseline), self-exciting (Hawkes-style) live risk score, permutation feature importance, TF-IDF + k-means attack-pattern clusters with an incident-similarity map, sector × vector association matrix, unusual-week detection |
 | Live | an hourly GitHub Action reads the CyberOutages RSS feed, adds new incidents, re-runs the models and redeploys; open pages check for new data every 5 minutes |
@@ -35,6 +35,15 @@ and Gilgit-Baltistan) and Arunachal Pradesh are shown as part of India. See `pip
 **Caveats.** These are reported incidents, not all attacks. US breach-notification portals and Japanese
 company disclosures dominate; coverage grows sharply in November–December 2026; about 40% of US rows are
 HHS healthcare breach filings. Predictions show where reporting is most likely to show the next incident.
+
+### Source strength
+
+Each incident is tagged by how well it is backed, from the links it cites: **Multiple kinds of source**
+(two or more of official body, news, the organisation itself), **Official source only** (regulator or
+breach-portal filing), **Victim's own statement only**, **News only**, or **List entry only** (CSIS /
+CM-Alliance summaries with no link). The last three are drawn as hollow rings on the map and can be
+filtered out under *Source strength*. Tagging is by website type, so it says how many independent kinds
+of source exist, not whether each claim was checked; the validator agent does that.
 
 ## Run locally
 
