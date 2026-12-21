@@ -201,6 +201,20 @@ def load_geocache():
     with open(p, newline="", encoding="utf-8") as f:
         return {row["key"]: row for row in csv.DictReader(f) if row["status"] == "ok"}
 
+NEWS_HINT = re.compile(r"news|times|post|herald|daily|nhk|abc\.net|rthk|itmedia|nikkei|cyber|secur|zdnet|tech|record\.media|bleeping|register|journal|reuters|bloomberg|bbc|cnn|apnews|heise|borncity|impress|sbbit|netsecurity|hipaa|paubox|dysruption|scmp|straits|asahi|mainichi|yomiuri|kyodo|yna\.co|koreaherald|koreatimes|boannews|substack|wired|forbes|guardian|haveibeenpwned")
+OFFICIAL_HINT = re.compile(r"(^|\.)(gov|gouv|gob|govt|go\.jp|go\.kr|or\.kr|admin\.ch|europa\.eu|nic\.in)(\.|$)|ocrportal\.hhs|oag\.|attorneygeneral|agportal|data\.wa\.gov|sec\.gov|ico\.org\.uk")
+
+def source_strength(urls):
+    """How well an incident is backed: independent kinds of source among its links (official body, news, the organisation itself)."""
+    from urllib.parse import urlparse
+    kinds = set()
+    for u in urls:
+        d = urlparse(u).netloc.lower().removeprefix("www.")
+        kinds.add("official" if OFFICIAL_HINT.search(d) else "news" if NEWS_HINT.search(d) else "organisation")
+    if not kinds: return "List entry only", []
+    if len(kinds) >= 2: return "Multiple kinds of source", sorted(kinds)
+    return {"official": "Official source only", "news": "News only", "organisation": "Victim's own statement only"}[kinds.pop()], sorted(kinds)
+
 def us_state(label, fallback=None):
     """US state for the prediction grid, from an address ('..., Town, St, 12345') or a state name in the label."""
     from geolocate import US
@@ -228,8 +242,11 @@ def build_incidents(rows):
             prec, label, loc_src, loc_conf = c["precision"], c["label"], c["source"], float(c["confidence"] or 0)
         rid = hashlib.sha1((clean(r.get("Record")) + clean(r.get("Victim")) + clean(r.get("Reported date"))).encode()).hexdigest()[:10]
         start = clean(r.get("Incident start"))
+        all_src = [u.strip() for u in clean(r.get("Primary sources")).split("|") if re.match(r"https?://", u.strip())]
+        strength, kinds = source_strength(all_src)
         out.append({
             "id": rid,
+            "strength": strength, "nSources": len({re.sub(r"^https?://(www\.)?", "", u).split("/")[0] for u in all_src}),
             "date": clean(r.get("Reported date"))[:10],
             "start": start if re.match(r"\d{4}-\d{2}-\d{2}$", start) else "",
             "victim": clean(r.get("Victim")),
