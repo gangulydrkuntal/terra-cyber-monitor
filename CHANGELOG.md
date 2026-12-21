@@ -1,0 +1,12 @@
+# Changelog
+
+## 2026-12-21
+
+- Dashboard released: map and globe, filters, spatial analysis, 30-day prediction, attack patterns,
+  Agents at work pop-up (PR #1).
+- Map toolbar with Sectors, Dates and Layers menus; phone filter drawer; colour dots by sector.
+- Head-office locations from public registers for 72 incidents; Washington-residents filings fixed.
+- Source-strength tag and filter; single-source incidents drawn hollow (PR #2).
+- Deploy skips while GitHub Pages is off; Dependabot grouped, minor and patch only; PR guard fixes (PR #2).
+- Licence: MIT with attribution to Dr. Kuntal Ganguly; CITATION.cff (PR #17).
+- Documentation: README, architecture, methods, data dictionary, one page per agent.
