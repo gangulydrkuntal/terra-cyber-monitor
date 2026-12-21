@@ -85,4 +85,11 @@ src/App.jsx                dashboard layout, filters, charts
 
 ## License
 
-MIT, see [LICENSE](LICENSE). Incident records summarise public reports; each links to its sources.
+MIT licence with an attribution requirement, see [LICENSE](LICENSE). You may use, change and share
+this project, commercially or not, as long as you give visible credit to **Dr. Kuntal Ganguly** with a
+link to this repository, for example:
+
+> Based on Global Cyber Attack Monitor by Dr. Kuntal Ganguly (https://github.com/gangulydrkuntal/terra-cyber-monitor).
+
+GitHub's "Cite this repository" button uses [CITATION.cff](CITATION.cff). Incident records summarise
+public reports; each links to its sources.

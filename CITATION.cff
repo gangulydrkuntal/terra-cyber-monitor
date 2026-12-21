@@ -1,0 +1,9 @@
+cff-version: 1.2.0
+message: "If you use this software or its outputs, please credit it as below (required by the licence)."
+title: "Global Cyber Attack Monitor (terra-cyber-monitor)"
+type: software
+authors:
+  - name: "Dr. Kuntal Ganguly"
+repository-code: "https://github.com/gangulydrkuntal/terra-cyber-monitor"
+license-url: "https://github.com/gangulydrkuntal/terra-cyber-monitor/blob/main/LICENSE"
+date-released: "2026-12-21"
