@@ -10,6 +10,7 @@ on:
 
 permissions:
   contents: read
+  actions: read          # the analyze step reads its own workflow run
   security-events: write
 
 jobs:
@@ -26,3 +27,7 @@ jobs:
         with:
           languages: ${{ matrix.language }}
       - uses: github/codeql-action/analyze@107d1bed955603d0450c957e04541fd3660ec063 # v3
+        with:
+          # Code scanning results can only be uploaded to a public repo (or one with Advanced Security).
+          # While the repo is private the scan still runs; findings show in the job log instead.
+          upload: ${{ github.event.repository.private && 'never' || 'always' }}
