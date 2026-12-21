@@ -1,6 +1,6 @@
-MIT License
+MIT License (with attribution requirement)
 
-Copyright (c) 2026 Kuntal Ganguly
+Copyright (c) 2026 Dr. Kuntal Ganguly
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal
@@ -9,8 +9,19 @@ to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
 copies of the Software, and to permit persons to whom the Software is
 furnished to do so, subject to the following conditions:
 
-The above copyright notice and this permission notice shall be included in all
-copies or substantial portions of the Software.
+1. The above copyright notice and this permission notice shall be included in
+   all copies or substantial portions of the Software.
+
+2. Attribution. Any use of the Software or of any work derived from it, whether
+   commercial or non-commercial, must give clear and visible credit to
+   "Dr. Kuntal Ganguly" as the original author, together with a link to
+   https://github.com/gangulydrkuntal/terra-cyber-monitor. The credit must
+   appear in a place where users of the work would normally look for it, such
+   as the user interface, an "About" or credits page, the documentation or
+   README, and any publication, report or presentation that uses the Software
+   or its outputs. Suggested wording:
+   "Based on Global Cyber Attack Monitor by Dr. Kuntal Ganguly
+   (https://github.com/gangulydrkuntal/terra-cyber-monitor)."
 
 THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
 IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
