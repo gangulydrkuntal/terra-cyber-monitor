@@ -1,0 +1,30 @@
+{
+  "name": "terra-cyber-monitor",
+  "version": "1.0.0",
+  "description": "Interactive map and analysis of publicly reported cyber attacks",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "data": "node pipeline/centroids.mjs && python3 pipeline/build_data.py && python3 pipeline/build_agents.py",
+    "live": "python3 pipeline/fetch_live.py"
+  },
+  "dependencies": {
+    "@deck.gl/react": "^9.4.2",
+    "d3-geo": "^3.1.2",
+    "deck.gl": "^9.4.2",
+    "echarts": "^5.6.0",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "topojson-client": "^3.1.0",
+    "us-atlas": "^3.0.1",
+    "world-atlas": "^2.0.2"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-react": "^4.7.0",
+    "vite": "^5.4.21"
+  },
+  "type": "module",
+  "private": true,
+  "license": "MIT"
+}
