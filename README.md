@@ -2,88 +2,114 @@
 
 Monitors and predicts global cyber attacks, runs spatial analysis and projects risk country by country.
 
-An interactive WebGL dashboard of publicly reported cyber attacks worldwide: a live map and 3D globe,
-filters on every dimension, spatial statistics (hot and cold spots, clusters, emerging trends) and
-machine-learning models that rank which place and sector is most likely to report the next incident.
+**Live site:** https://gangulydrkuntal.github.io/terra-cyber-monitor/ (once GitHub Pages is on)
+· **Author:** Dr. Kuntal Ganguly · **Licence:** MIT with attribution ([LICENSE](LICENSE))
 
-Built with React, deck.gl (WebGL) and ECharts. Hosted on GitHub Pages; no server needed.
-Once Pages is on, the site is at https://gangulydrkuntal.github.io/terra-cyber-monitor/.
+![Dashboard: world map of reported cyber incidents with sector, date and layer menus, headline stats and charts](docs/img/dashboard.jpg)
 
-## What it does
+An interactive WebGL dashboard of 1,100+ publicly reported cyber incidents since December 2025. Every
+number, chart and model follows the filters you choose, and a small team of agents keeps the data fresh
+and checked.
 
-| Area | Tools |
+## Features
+
+| Area | What you get |
 |---|---|
-| Map | 2D map and 3D globe, incident points (pulsing rings for the last 3 days and live arrivals), KDE heatmap, 3D hexagon density, country choropleth, fly-to on click, month-by-month playback |
-| Filters | date range, region, country, sector, attack family, vector, incident type, severity, outage, location precision, threat actor, source strength, free-text search; every chart and model re-runs on the filtered data; click bars to cross-filter |
-| Spatial analysis | Getis-Ord Gi* hot and cold spots with FDR correction, emerging hot-spot trends (Mann–Kendall), global Moran's I, DBSCAN clustering with great-circle distance |
-| ML and prediction | place × sector risk for the next 30 days (gradient boosting, logistic regression and ensemble, backtested against a recent-activity baseline), self-exciting (Hawkes-style) live risk score, permutation feature importance, TF-IDF + k-means attack-pattern clusters with an incident-similarity map, sector × vector association matrix, unusual-week detection |
-| Live | an hourly GitHub Action reads the CyberOutages RSS feed, adds new incidents, re-runs the models and redeploys; open pages check for new data every 5 minutes |
+| Map | 2D map and 3D globe; incident dots coloured by attack family or sector; heatmap, 3D hexagon density, country totals; pulsing rings for the last 3 days; fly-to and detail panel on click; month-by-month playback |
+| Filters | Sectors, Dates and Layers menus on the map; side panel (a drawer on phones) for region, country, attack family, vector, incident type, severity, outage, location precision, threat actor, source strength and free text |
+| Spatial analysis | Getis-Ord Gi* hot and cold spots with false-discovery-rate control, emerging hot-spot trends, global Moran's I, DBSCAN clusters |
+| Prediction | chance of at least one reported incident in the next 30 days for every place × sector pair, backtested against a simple baseline |
+| Patterns | attack-pattern clusters from incident text, sector × vector associations, unusual weeks |
+| Agents at work | a pop-up that replays how each incident was found, checked and mapped |
+
+## How it works
+
+```mermaid
+flowchart LR
+  subgraph Sources
+    N[News and regulators]
+    R[CyberOutages RSS]
+    C[CSIS / CM-Alliance lists]
+    P[Public registers]
+  end
+  N & R & C --> COL[Collector agent<br/>daily]
+  COL --> LOG[(Incident log<br/>data/attacks.csv)]
+  LOG --> VAL[Validator agent<br/>daily]
+  VAL --> LOG
+  P --> HQ[Head-office finder<br/>manual]
+  HQ --> GEO[(data/geocode-cache.csv)]
+  R --> LIVE[Live feed job<br/>hourly]
+  LOG & GEO & LIVE --> PIPE[Pipeline<br/>geocoding, ML, patterns]
+  PIPE --> SITE[Dashboard on GitHub Pages]
+  GUARD[PR guard agent<br/>every pull request] -.protects.-> LOG
+  GUARD -.protects.-> PIPE
+```
+
+More detail: [architecture](docs/architecture.md) · [methods](docs/methods.md) · [data dictionary](docs/data-dictionary.md).
+
+## Agents
+
+| Agent | What it does | Runs | Page |
+|---|---|---|---|
+| Collector | Finds newly reported attacks and adds them as *Unverified* | Daily 07:41 London | [collector](docs/agents/collector.md) |
+| Validator | Cross-checks sources and marks each incident Confirmed, Partly confirmed, Single source or Disputed | Daily 08:41 London | [validator](docs/agents/validator.md) |
+| Live feed job | Reads the CyberOutages RSS feed and redeploys the site with new incidents | Hourly at :17 | [live-feed](docs/agents/live-feed.md) |
+| PR guard | Screens every pull request for secrets, prompt injection, risky workflow changes and suspicious accounts | Every pull request | [pr-guard](docs/agents/pr-guard.md) |
+| Head-office finder | Looks up victims' head-office addresses in public registers | By hand | [head-office-finder](docs/agents/head-office-finder.md) |
+
+Every agent page follows the same template: purpose, trigger, inputs and outputs, steps, permissions and
+guardrails, human approval, logs, failure modes and change history.
 
 ## Data
 
-`data/attacks.csv` is the curated 12-month log (December 2025 onward) compiled from
-[CyberOutages](https://cyberoutages.com) incident records, the CSIS Significant Cyber Incidents list and
-CM-Alliance roundups. Each row links to its primary sources.
+`data/attacks.csv` is the curated log, compiled from [CyberOutages](https://cyberoutages.com) incident
+records, the CSIS Significant Cyber Incidents list and CM-Alliance roundups. Each row links to its
+primary sources.
 
-Locations are the victim organisation's site or headquarters as reported, geocoded to city, US state or
-country with the precision shown on every incident. They are not attacker locations.
-
-**Boundaries.** The map uses Natural Earth's India point-of-view boundaries (1:10m, simplified), which
-follow the Government of India's official map: all of Jammu & Kashmir and Ladakh (including Aksai Chin
-and Gilgit-Baltistan) and Arunachal Pradesh are shown as part of India. See `pipeline/centroids.mjs`.
-
-**Caveats.** These are reported incidents, not all attacks. US breach-notification portals and Japanese
-company disclosures dominate; coverage grows sharply in November–December 2026; about 40% of US rows are
-HHS healthcare breach filings. Predictions show where reporting is most likely to show the next incident.
-
-### Source strength
-
-Each incident is tagged by how well it is backed, from the links it cites: **Multiple kinds of source**
-(two or more of official body, news, the organisation itself), **Official source only** (regulator or
-breach-portal filing), **Victim's own statement only**, **News only**, or **List entry only** (CSIS /
-CM-Alliance summaries with no link). The last three are drawn as hollow rings on the map and can be
-filtered out under *Source strength*. Tagging is by website type, so it says how many independent kinds
-of source exist, not whether each claim was checked; the validator agent does that.
+- **Locations** are the victim organisation's site or head office, never the attacker's. Each incident
+  shows its precision (street address, city, US state or country) and where the location came from.
+- **Source strength** tags each incident by the kinds of source behind it (official filing, news, the
+  organisation's own statement). Single-source incidents are hollow rings on the map.
+- **Boundaries** use Natural Earth's India point-of-view boundaries, which follow the Government of
+  India's official map.
+- **Caveats.** These are reported incidents, not all attacks. US breach portals and Japanese company
+  disclosures dominate, and coverage grows sharply from November 2026, so the map partly shows where
+  reporting happens. See [methods](docs/methods.md#caveats).
 
 ## Run locally
 
 ```bash
 npm install
 pip install -r requirements.txt
-npm run data      # geocode + spatial/ML pipeline -> public/data/*.json
+npm run data      # geocoding, spatial and ML pipeline -> public/data/*.json
 npm run dev       # http://localhost:5173
 ```
 
-`npm run live` pulls new incidents from the RSS feed into `data/live.json` before `npm run data`.
-
 ## Deploy
 
-1. Settings → Pages → Source: **GitHub Actions**.
-2. Merge to `main`. `.github/workflows/deploy.yml` builds and deploys, and then runs hourly.
+1. Settings → Pages → Source: **GitHub Actions** (a private repo needs GitHub Pro for Pages).
+2. Merge to `main`. `.github/workflows/deploy.yml` builds and deploys, then refreshes hourly. While Pages
+   is off it skips quietly.
 
-The hourly job never commits; it keeps live incidents in the deployed `data/live.json`. Changes to code or
-to `data/attacks.csv` go through pull requests. Add a ruleset on `main` with "Require a pull request
-before merging" and the `guard` and `analyze` checks required, and leave auto-merge off. GitHub does not
-let you approve your own pull request, so set required approvals to 0 while you are the only maintainer
-and raise it to 1 when someone else joins; see SECURITY.md.
+## Security and contributing
 
-## Security
-
-See [SECURITY.md](SECURITY.md): PR guard agent, pinned actions, CodeQL, Dependabot and the repository settings to turn on.
+Changes reach `main` only through pull requests that the owner merges; nothing merges automatically.
+See [SECURITY.md](SECURITY.md) for the protections and the repository settings to turn on, and
+[CHANGELOG.md](CHANGELOG.md) for what changed when.
 
 ## Layout
 
 ```
-data/attacks.csv           curated incident log
-pipeline/centroids.mjs     country / US state centroids; copies the India-view map boundaries into public/data
-pipeline/build_data.py     geocoding, sector grouping, prediction model, topics, anomalies
-pipeline/fetch_live.py     hourly RSS collector
-src/analysis.js            in-browser Gi*, Moran's I, Mann–Kendall, DBSCAN, Hawkes score, associations
-src/MapPanel.jsx           deck.gl map and globe layers
-src/App.jsx                dashboard layout, filters, charts
+data/            incident log, geocode cache, agent run log
+docs/            architecture, methods, data dictionary, one page per agent
+pipeline/        Python and Node data pipeline (geocoding, ML, live feed, head-office lookups)
+public/          static files and the generated data the site loads
+src/             React app: App.jsx (layout, filters, charts), MapPanel.jsx (deck.gl),
+                 analysis.js (in-browser statistics), AgentOps.jsx (agents pop-up)
+.github/         workflows, PR guard script, Dependabot, CODEOWNERS
 ```
 
-## License
+## Licence and citation
 
 MIT licence with an attribution requirement, see [LICENSE](LICENSE). You may use, change and share
 this project, commercially or not, as long as you give visible credit to **Dr. Kuntal Ganguly** with a

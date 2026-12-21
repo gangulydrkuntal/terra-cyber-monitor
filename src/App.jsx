@@ -396,6 +396,7 @@ export default function App({data, model, world, lastLoaded, newIds}) {
                 {riskSource === 'hawkes' && <label>Half-life <input type="range" min="7" max="90" value={params.halfLife} onChange={e => setParams(p => ({...p, halfLife: +e.target.value}))} /> {params.halfLife} d</label>}
                 <button className="mini" onClick={() => setLayers(l => ({...l, risk: true}))}>Show 3D risk columns on map</button>
               </div>
+              <p className="readme">How to read this: each row is the chance that at least one attack on that sector in that place is <b>publicly reported</b> in the next {preds.horizonDays} days, based on recent activity there. Treat it as a watch list, not a forecast of specific attacks. Low scores mean quiet in the data, not safe. Places with heavy reporting (Japan, US) rank high partly because they report more.</p>
               <table className="tbl">
                 <thead><tr><th>#</th><th>Place</th><th>Sector</th><th>Chance of ≥1 reported incident</th><th>Why</th></tr></thead>
                 <tbody>{(riskSource === 'model'
