@@ -487,6 +487,8 @@ function Methods({model, data}) {
       <p>Each place (US state or country) × sector pair is scored for the chance of at least one reported incident in the next 30 days. Features are recent counts and recency-weighted counts for the pair, the place and the sector, which is the self-exciting (Hawkes) idea used in cyber-insurance risk models and in near-repeat crime forecasting: an attack raises the short-term chance of more in the same place and sector. A gradient-boosting model, a logistic regression and their average are trained on two-week snapshots and tested on the most recent held-out weeks; the one with the best PR AUC is used. The "self-exciting live score" is a transparent alternative that follows your filters.</p>
       <h4>Pattern mining</h4>
       <p>Incident text (what happened, cause, vector) is turned into TF-IDF vectors, reduced with SVD and grouped with k-means into attack patterns. The sector × vector matrix shows adjusted standardised residuals of a chi-square test: cells beyond ±1.96 occur more or less often than chance at p &lt; 0.05. Unusual weeks are flagged when the count is over 3.5 robust z-scores above the rolling 8-week median.</p>
+      <h4>Author and licence</h4>
+      <p>Created by Dr. Kuntal Ganguly. Free to use, change and share under the MIT licence with an attribution requirement: credit "Dr. Kuntal Ganguly" with a link to <a href="https://github.com/gangulydrkuntal/terra-cyber-monitor" target="_blank" rel="noreferrer">github.com/gangulydrkuntal/terra-cyber-monitor</a>.</p>
       <h4>Caveats</h4>
       <ul>
         <li>This is reported incidents, not all attacks. Reporting rules differ by country, so the US (breach-notification portals) and Japan (company disclosures) dominate.</li>
