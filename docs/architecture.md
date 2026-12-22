@@ -6,7 +6,7 @@ everything heavier is computed ahead of time by a Python pipeline. There is no s
 ## Data flow
 
 1. **Collect.** The collector agent (daily) adds newly reported incidents to the project's incident log.
-   The live feed job (hourly) reads the CyberOutages RSS feed directly.
+   The live feed job (daily, 09:17 UTC) reads the CyberOutages RSS feed directly.
 2. **Check.** The validator agent (daily) cross-checks sources and records a verification status.
 3. **Sync.** Reviewed log updates come into `data/attacks.csv` through a pull request that the owner merges.
 4. **Build.** `npm run data` runs the pipeline:
@@ -24,7 +24,7 @@ everything heavier is computed ahead of time by a Python pipeline. There is no s
 
 | Workflow | Trigger | Permissions | Does |
 |---|---|---|---|
-| `deploy.yml` | push to `main`, hourly, manual | read contents, write Pages | live feed, pipeline, build, deploy; skips while Pages is off; never commits |
+| `deploy.yml` | push to `main`, daily 09:17 UTC, manual | read contents, write Pages | live feed, pipeline, build, deploy; skips while Pages is off; never commits |
 | `pr-guard.yml` | every pull request | read contents, write PR labels and comments | screens the PR without running its code |
 | `codeql.yml` | push, pull request, weekly | read contents and actions, write security events | static analysis of JavaScript, Python and workflows |
 | `geolocate.yml` | manual | read contents | head-office lookups; uploads the cache as an artifact, never commits |

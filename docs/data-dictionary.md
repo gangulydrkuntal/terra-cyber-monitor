@@ -42,4 +42,4 @@ rejected; only ok is used), `note`.
 | `usState` | US state used for prediction |
 | `strength`, `nSources` | Source strength category and number of distinct source websites |
 | `topic` | Attack-pattern cluster |
-| `live` | Added by the hourly live feed rather than the curated log |
+| `live` | Added by the daily live feed rather than the curated log |

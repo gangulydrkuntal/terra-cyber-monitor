@@ -1,13 +1,14 @@
 name: Build and deploy dashboard
 
-# Runs on every merge to main and once an hour. The hourly run pulls new incidents from the
+# Runs on every merge to main and once a day at 09:17 UTC (after the daily collector and validator).
+# The daily run pulls new incidents from the
 # CyberOutages RSS feed and redeploys GitHub Pages. It never commits to the repository, so
 # main only changes through reviewed pull requests.
 on:
   push:
     branches: [main]
   schedule:
-    - cron: '17 * * * *'
+    - cron: '17 9 * * *'
   workflow_dispatch:
 
 permissions:
@@ -21,7 +22,7 @@ concurrency:
 
 jobs:
   # Skip quietly while GitHub Pages is not switched on (for example while the repo is private on the
-  # free plan), instead of failing every hour.
+  # free plan), instead of failing every day.
   check:
     runs-on: ubuntu-latest
     outputs:
