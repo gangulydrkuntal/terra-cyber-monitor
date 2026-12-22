@@ -479,7 +479,7 @@ function Methods({model, data}) {
     <div className="card wide methods">
       <div className="card-h">How this works</div>
       <h4>Data</h4>
-      <p>{data.length} publicly reported incidents from December 2025 to {model.generated}, compiled from CyberOutages incident records (each cites news or regulator sources), the CSIS Significant Cyber Incidents list and CM-Alliance. New incidents are added by an hourly job that reads the CyberOutages RSS feed.</p>
+      <p>{data.length} publicly reported incidents from December 2025 to {model.generated}, compiled from CyberOutages incident records (each cites news or regulator sources), the CSIS Significant Cyber Incidents list and CM-Alliance. New incidents are added by a daily collector agent and a daily job (09:17 UTC) that reads the CyberOutages RSS feed.</p>
       <h4>Location precision</h4>
       <p>Locations are the victim organisation's site or headquarters as reported, not the attacker's location. Geocoded to a head-office or site address ({(g.hq || 0) + (g.site || 0)}), city ({g.city || 0}), US state ({g.state || 0}), country ({g.country || 0}), several countries ({g.multi || 0}, placed at the first) or not mappable ({g.none || 0}, global online services or unstated). Head-office addresses come from public registers: the US national provider register (NPPES) for healthcare providers, the US Census geocoder and Wikidata; only unambiguous name matches are used, and uncertain ones are held back for review. The source is shown when you click a point. Points sharing a state or country centre are spread in a small spiral for display only; analysis uses the real centre.</p>
       <h4>Spatial analysis</h4>

@@ -1,6 +1,6 @@
 """Turn the agents' run log (data/agent-log.md) into public/data/agents.json for the
 "Agents at work" pop-up. Log lines look like: `2026-12-21 19:25 validator: checked 3 ...`.
-The hourly live job's own run is added as an entry too."""
+The daily live job's own run is added as an entry too."""
 import json, re, sys
 from datetime import datetime, timezone
 from pathlib import Path

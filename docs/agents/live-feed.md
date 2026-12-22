@@ -1,8 +1,8 @@
 # Live feed job
 
-**Purpose.** Show new incidents on the site within the hour, without changing the repository.
+**Purpose.** Show new incidents from the CyberOutages feed on the site once a day, without changing the repository.
 
-**Trigger and schedule.** GitHub Action `deploy.yml`, hourly at minute 17, plus every merge to `main`
+**Trigger and schedule.** GitHub Action `deploy.yml`, daily at 09:17 UTC (after the collector and validator), plus every merge to `main`
 and manual runs. Skips quietly while GitHub Pages is off.
 
 **Inputs.** `https://cyberoutages.com/feed.xml` and the incident pages it links to; the previously
@@ -32,4 +32,5 @@ data date and when the page last checked for updates.
 build is skipped with a notice.
 
 **Change history.**
-- 2026-12-21: created; skip-while-Pages-off added.
+- 2026-12-21: created (hourly); skip-while-Pages-off added.
+- 2026-12-22: switched to daily at 09:17 UTC, as asked by the owner.
