@@ -7,7 +7,7 @@ on the project's incident log; three are GitHub Actions in this repository.
 |---|---|---|---|---|
 | [Collector](collector.md) | Claude scheduled task | Daily 07:41 London | incident log (new rows, *Unverified*) | owner merges log updates into `data/attacks.csv` |
 | [Validator](validator.md) | Claude scheduled task | Daily 08:41 London | verification columns of the log | owner reviews *Disputed* rows |
-| [Live feed job](live-feed.md) | GitHub Action | Hourly at :17 | the deployed site only | none (never commits) |
+| [Live feed job](live-feed.md) | GitHub Action | Daily 09:17 UTC | the deployed site only | none (never commits) |
 | [PR guard](pr-guard.md) | GitHub Action | Every pull request | PR labels and one comment | owner approves high-risk PRs |
 | [Head-office finder](head-office-finder.md) | Script + GitHub Action | By hand | an artifact with `data/geocode-cache.csv` | owner reviews matches, merges via PR |
 
