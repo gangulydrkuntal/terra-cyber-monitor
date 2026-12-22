@@ -15,7 +15,7 @@ const N = {
   rss: {x: 70, y: 180, label: 'CyberOutages feed', sub: 'RSS, source-linked records', kind: 'src'},
   csis: {x: 70, y: 290, label: 'CSIS / CM-Alliance', sub: 'significant incidents lists', kind: 'src'},
   collector: {x: 300, y: 95, label: 'Collector agent', sub: 'daily at 07:41 London', kind: 'agent', hour: 7, minute: 41},
-  live: {x: 300, y: 265, label: 'Live feed job', sub: 'GitHub Action, hourly at :17', kind: 'agent', minute: 17},
+  live: {x: 300, y: 265, label: 'Live feed job', sub: 'GitHub Action, daily at 09:17 UTC', kind: 'agent', hour: 9, minute: 17, utc: true},
   validator: {x: 520, y: 95, label: 'Validator agent', sub: 'daily at 08:41 London', kind: 'agent', hour: 8, minute: 41},
   geo: {x: 700, y: 180, label: 'Geocoder', sub: 'head office / city / country', kind: 'step'},
   reg: {x: 540, y: 255, label: 'Public registers', sub: 'NPPES, US Census, Wikidata', kind: 'src'},
@@ -38,6 +38,7 @@ const londonOffsetMin = d => { const p = Object.fromEntries(new Intl.DateTimeFor
   return (Date.UTC(+p.year, +p.month - 1, +p.day, +p.hour, +p.minute) - Math.floor(d.getTime() / 6e4) * 6e4) / 6e4; };
 const nextRun = (n, now) => {
   if (n.event) return null;
+  if (n.utc) { const t = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate(), n.hour, n.minute)); if (t <= now) t.setUTCDate(t.getUTCDate() + 1); return t; }
   if (n.hour == null) { const t = new Date(now); t.setUTCSeconds(0, 0); t.setUTCMinutes(n.minute); if (t <= now) t.setUTCHours(t.getUTCHours() + 1); return t; }
   for (let add = 0; add < 3; add++) {
     const day = new Date(now.getTime() + add * 864e5);

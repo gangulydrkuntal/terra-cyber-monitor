@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-22
+
+- Live feed job now runs daily at 09:17 UTC instead of hourly.
+
 ## 2026-12-21
 
 - Dashboard released: map and globe, filters, spatial analysis, 30-day prediction, attack patterns,

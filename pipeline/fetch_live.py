@@ -1,6 +1,6 @@
 """Pull new incidents from the CyberOutages RSS feed into data/live.json.
 
-Runs hourly in GitHub Actions. data/live.json is restored from the deployed site first, so
+Runs daily in GitHub Actions. data/live.json is restored from the deployed site first, so
 live rows accumulate between runs without committing to the repository (main stays PR-only).
 Only items tagged "Cyber incident" are kept; each item's incident page is parsed for place,
 sector, cause and sources, using the same rules as the curated 12-month log.
@@ -11,7 +11,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 LIVE = ROOT / "data/live.json"
 FEED = "https://cyberoutages.com/feed.xml"
-UA = {"User-Agent": "terra-cyber-monitor/1.0 (+GitHub Actions; hourly RSS check)"}
+UA = {"User-Agent": "terra-cyber-monitor/1.0 (+GitHub Actions; daily RSS check)"}
 
 def get(url):
     req = urllib.request.Request(url, headers=UA)

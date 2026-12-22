@@ -5,7 +5,7 @@ import App from './App.jsx';
 import AgentOps from './AgentOps.jsx';
 import './styles.css';
 
-const POLL_MS = 5 * 60 * 1000; // the hourly job redeploys the data; check every 5 minutes
+const POLL_MS = 5 * 60 * 1000; // the daily job and merges redeploy the data; open pages check every 5 minutes
 const j = u => fetch(u, {cache: 'no-store'}).then(r => { if (!r.ok) throw new Error(u + ' ' + r.status); return r.json(); });
 
 // Unwrap rings that cross the antimeridian (Russia, Fiji…) so they don't smear across the map; drop Antarctica.

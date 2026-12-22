@@ -38,7 +38,7 @@ flowchart LR
   VAL --> LOG
   P --> HQ[Head-office finder<br/>manual]
   HQ --> GEO[(data/geocode-cache.csv)]
-  R --> LIVE[Live feed job<br/>hourly]
+  R --> LIVE[Live feed job<br/>daily]
   LOG & GEO & LIVE --> PIPE[Pipeline<br/>geocoding, ML, patterns]
   PIPE --> SITE[Dashboard on GitHub Pages]
   GUARD[PR guard agent<br/>every pull request] -.protects.-> LOG
@@ -53,7 +53,7 @@ More detail: [architecture](docs/architecture.md) · [methods](docs/methods.md) 
 |---|---|---|---|
 | Collector | Finds newly reported attacks and adds them as *Unverified* | Daily 07:41 London | [collector](docs/agents/collector.md) |
 | Validator | Cross-checks sources and marks each incident Confirmed, Partly confirmed, Single source or Disputed | Daily 08:41 London | [validator](docs/agents/validator.md) |
-| Live feed job | Reads the CyberOutages RSS feed and redeploys the site with new incidents | Hourly at :17 | [live-feed](docs/agents/live-feed.md) |
+| Live feed job | Reads the CyberOutages RSS feed and redeploys the site with new incidents | Daily 09:17 UTC | [live-feed](docs/agents/live-feed.md) |
 | PR guard | Screens every pull request for secrets, prompt injection, risky workflow changes and suspicious accounts | Every pull request | [pr-guard](docs/agents/pr-guard.md) |
 | Head-office finder | Looks up victims' head-office addresses in public registers | By hand | [head-office-finder](docs/agents/head-office-finder.md) |
 
@@ -88,7 +88,7 @@ npm run dev       # http://localhost:5173
 ## Deploy
 
 1. Settings → Pages → Source: **GitHub Actions** (a private repo needs GitHub Pro for Pages).
-2. Merge to `main`. `.github/workflows/deploy.yml` builds and deploys, then refreshes hourly. While Pages
+2. Merge to `main`. `.github/workflows/deploy.yml` builds and deploys, then refreshes daily at 09:17 UTC. While Pages
    is off it skips quietly.
 
 ## Security and contributing
