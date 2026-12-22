@@ -1,4 +1,4 @@
-# Global Cyber Attack Monitor (terra-cyber-monitor)
+# Global Cyber Attack Monitor
 
 Monitors and predicts global cyber attacks, runs spatial analysis and projects risk country by country.
 
