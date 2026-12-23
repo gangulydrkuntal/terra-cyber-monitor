@@ -3,10 +3,13 @@
 Runs daily in GitHub Actions. data/live.json is restored from the deployed site first, so
 live rows accumulate between runs without committing to the repository (main stays PR-only).
 Only items tagged "Cyber incident" are kept; each item's incident page is parsed for place,
-sector, cause and sources, using the same rules as the curated 12-month log.
+sector, cause and sources, using the same rules as the curated 12-month log. The source's
+wording is not kept: summarise.own_words() turns the facts into our own short summary.
 """
 import html, json, re, sys, time, urllib.request
 from pathlib import Path
+
+from summarise import own_words
 
 ROOT = Path(__file__).resolve().parent.parent
 LIVE = ROOT / "data/live.json"
@@ -89,7 +92,8 @@ def parse_incident(url, s):
     }
 
 def main():
-    live = json.loads(LIVE.read_text()) if LIVE.exists() else []
+    # own_words also cleans rows restored from a site that was deployed before summaries existed
+    live = [own_words(r) for r in json.loads(LIVE.read_text())] if LIVE.exists() else []
     import csv
     known = {r["Record"] for r in live}
     with open(ROOT / "data/attacks.csv", newline="", encoding="utf-8") as f:
@@ -109,7 +113,7 @@ def main():
             print("skip", url, e); continue
         time.sleep(1)
         known.add(url)
-        if row: live.append(row); added += 1
+        if row: live.append(own_words(row)); added += 1
     live.sort(key=lambda r: r["Reported date"], reverse=True)
     LIVE.write_text(json.dumps(live, ensure_ascii=False, indent=0))
     print(f"feed items {len(links)}, new incidents {added}, live total {len(live)}")

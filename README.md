@@ -3,7 +3,7 @@
 Monitors and predicts global cyber attacks, runs spatial analysis and projects risk country by country.
 
 **Live site:** https://gangulydrkuntal.github.io/terra-cyber-monitor/ (once GitHub Pages is on)
-· **Author:** Dr. Kuntal Ganguly · **Licence:** MIT with attribution ([LICENSE](LICENSE))
+· **Author:** Dr. Kuntal Ganguly · **Licence:** non-commercial ([details](#licence-and-citation))
 
 ![Dashboard: world map of reported cyber incidents with sector, date and layer menus, headline stats and charts](docs/img/dashboard.jpg)
 
@@ -63,8 +63,8 @@ guardrails, human approval, logs, failure modes and change history.
 ## Data
 
 `data/attacks.csv` is the curated log, compiled from [CyberOutages](https://cyberoutages.com) incident
-records, the CSIS Significant Cyber Incidents list and CM-Alliance roundups. Each row links to its
-primary sources.
+records, the CSIS Significant Cyber Incidents list and CM-Alliance roundups. Each row links to the
+record it came from. Summaries are in our own words; see [DATA-SOURCES.md](DATA-SOURCES.md) for credits.
 
 - **Locations** are the victim organisation's site or head office, never the attacker's. Each incident
   shows its precision (street address, city, US state or country) and where the location came from.
@@ -111,11 +111,17 @@ src/             React app: App.jsx (layout, filters, charts), MapPanel.jsx (dec
 
 ## Licence and citation
 
-MIT licence with an attribution requirement, see [LICENSE](LICENSE). You may use, change and share
-this project, commercially or not, as long as you give visible credit to **Dr. Kuntal Ganguly** with a
-link to this repository, for example:
+This project is for **non-commercial use**.
+
+- **Code:** [PolyForm Noncommercial 1.0.0](LICENSE).
+- **Text, documentation, summaries and charts:** [CC BY-NC 4.0](LICENSE-CONTENT.md).
+- **Third-party data:** stays under its owners' terms, see [DATA-SOURCES.md](DATA-SOURCES.md). Includes
+  data from [Have I Been Pwned](https://haveibeenpwned.com/) and [GeoNames](https://www.geonames.org/),
+  both [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+
+Give visible credit to **Dr. Kuntal Ganguly** with a link to this repository, for example:
 
 > Based on Global Cyber Attack Monitor by Dr. Kuntal Ganguly (https://github.com/gangulydrkuntal/terra-cyber-monitor).
 
-GitHub's "Cite this repository" button uses [CITATION.cff](CITATION.cff). Incident records summarise
-public reports; each links to its sources.
+For commercial use, ask the author first. GitHub's "Cite this repository" button uses
+[CITATION.cff](CITATION.cff).

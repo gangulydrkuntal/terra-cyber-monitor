@@ -7,23 +7,24 @@
 | Reported date | Date the incident was first publicly reported (YYYY-MM-DD) |
 | Victim | Organisation affected, as named in the report |
 | Country | Victim's country (several separated by commas) |
-| Location (as reported) | Place text from the source, e.g. city or "Washington residents" |
+| Location (as reported) | Place name only, e.g. city or "Washington residents" |
 | Region | North America, Europe, Asia-Pacific, Latin America, Middle East & Africa, Global, Multiple |
 | Sector | Sector as reported |
 | Incident type | e.g. Data breach, Ransomware, Service disruption |
 | Attack vector | How the attack worked, if disclosed |
-| What happened | One-line summary |
-| Impact | People affected, services hit, costs |
+| What happened | One-line summary in our own words, built by `pipeline/summarise.py` |
+| Impact | Kinds of data, services and amounts mentioned in reports; may be empty |
 | Threat actor | Named group, if any |
 | Severity | Major or Standard |
 | Service outage | Yes, No or Not stated |
 | Incident start | When the attack began, if known |
 | Time of day (as reported) | Rarely published |
-| When it happened (as reported) | Free-text timing from the source |
-| Cause (as reported) | Root cause, if stated |
+| When it happened (as reported) | Start date, or the month if that is all that is known |
+| Cause (as reported) | Short standard phrase based on the attack vector |
 | Primary sources | Source links separated by `\|` |
 | Record | Link to the compiled record (e.g. CyberOutages page) |
 | Compiled by | Which list or agent added the row |
+| Summary by | `terra-cyber-monitor` once the row is in our own words; rows without it are converted when the site is built |
 
 ## `data/geocode-cache.csv` (reviewed locations)
 
