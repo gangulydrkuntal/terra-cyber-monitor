@@ -31,3 +31,6 @@ Please report vulnerabilities privately through **Security → Report a vulnerab
 4. Settings → Pages → Source: GitHub Actions.
 5. Optional: add a fine-grained token with "Administration: read" as the `TRAFFIC_TOKEN` secret to keep
    daily traffic snapshots beyond GitHub's 14 days.
+6. Settings → Actions → Policies: keep an active policy that targets only `.github/workflows/pr-guard.yml`
+   and allows only the event `pull_request_target`. GitHub blocks that event in public repositories by
+   default, so PR guard cannot start without it. Do not extend the exception to other workflows.
