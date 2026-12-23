@@ -35,8 +35,19 @@ get an advisory report.
 
 **Logs and monitoring.** The PR comment and the Actions tab → *PR guard*.
 
-**Failure modes.** It screens text, not behaviour, so a well-disguised change can score low; it is an
-early warning, not a replacement for review. Expected high scores on legitimate workflow changes.
+**Required setting.** Since 2 December 2026 GitHub blocks `pull_request_target` in public repositories
+unless an Actions policy allows it ([announcement](https://github.blog/changelog/2026-11-02-pull_request_target-blocked-by-default-december-2/)).
+The owner must keep an active policy under Settings → Actions → Policies that targets only
+`.github/workflows/pr-guard.yml` and allows only the event `pull_request_target`. Without it the run
+ends as "startup failure" and the PR gets no report or label. Keep the exception limited to this one
+file: it is safe here because the workflow never checks out or runs PR code and uses no secrets
+beyond the short-lived job token.
+
+**Failure modes.** No guard comment on a PR means it was not screened, not that it is safe. It
+screens text, not behaviour, so a well-disguised change can score low; it is an early warning, not a
+replacement for review. Expected high scores on legitimate workflow changes.
 
 **Change history.**
 - 2026-12-21: created; stopped re-running on its own labels; Dependabot from this repo recognised.
+- 2026-12-23: documented the Actions policy it needs, after GitHub's new default block stopped it from
+  22 December, when the repository became public.
