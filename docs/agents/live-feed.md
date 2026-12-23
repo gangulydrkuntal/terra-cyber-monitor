@@ -12,6 +12,7 @@ deployed `data/live.json`.
 1. Restore the live incidents from the deployed site.
 2. `pipeline/fetch_live.py` reads the feed, keeps items tagged *Cyber incident* that are not already in
    `data/attacks.csv`, and parses each incident page (title, dates, place, sector, sources).
+   `pipeline/summarise.py` turns the facts into our own short summary; the source's wording is not kept.
 3. Re-run the pipeline (`npm run data`) and `pipeline/build_agents.py --live-run`.
 4. Build and deploy to GitHub Pages.
 
@@ -34,3 +35,4 @@ build is skipped with a notice.
 **Change history.**
 - 2026-12-21: created (hourly); skip-while-Pages-off added.
 - 2026-12-22: switched to daily at 09:17 UTC, as asked by the owner.
+- 2026-12-23: summaries in our own words, also applied to live rows restored from the site.
