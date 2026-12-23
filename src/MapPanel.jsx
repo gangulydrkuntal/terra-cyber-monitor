@@ -3,6 +3,7 @@ import DeckGL from '@deck.gl/react';
 import {MapView, _GlobeView as GlobeView, FlyToInterpolator, COORDINATE_SYSTEM} from '@deck.gl/core';
 import {GeoJsonLayer, ScatterplotLayer, PolygonLayer, ColumnLayer, SolidPolygonLayer, TextLayer} from '@deck.gl/layers';
 import {HeatmapLayer, HexagonLayer} from '@deck.gl/aggregation-layers';
+import MapZoomControls from './MapZoomControls.jsx';
 
 export const FAMILY_COLORS = {
   'Ransomware': [231, 102, 36],
@@ -124,9 +125,14 @@ export default function MapPanel({world, incidents, positions, layers, mode, gi,
   };
 
   const views = globe ? new GlobeView({id: 'globe', resolution: 8}) : new MapView({id: 'map', repeat: true});
+  const animate = {transitionDuration: 300, transitionInterpolator: new FlyToInterpolator()};
+  const zoomBy = step => setView(v => ({...v, zoom: Math.min(18, Math.max(0, v.zoom + step)), ...animate}));
+  const fullExtent = () => setView(v => ({...v, longitude: INITIAL.longitude, latitude: INITIAL.latitude, zoom: INITIAL.zoom, bearing: 0, transitionDuration: 800, transitionInterpolator: new FlyToInterpolator()}));
   return (
     <DeckGL views={views} viewState={view} onViewStateChange={e => setView(e.viewState)} controller={{dragRotate: !globe, inertia: true}}
       layers={L} getTooltip={tooltip} onClick={({object, layer}) => { if (layer && layer.id === 'points') onSelect(object); }}
-      parameters={{clearColor: [5, 9, 18, 1]}} />
+      parameters={{clearColor: [5, 9, 18, 1]}}>
+      <MapZoomControls onIn={() => zoomBy(1)} onOut={() => zoomBy(-1)} onFull={fullExtent} />
+    </DeckGL>
   );
 }
