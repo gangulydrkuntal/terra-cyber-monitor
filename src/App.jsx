@@ -309,7 +309,7 @@ export default function App({data, model, world, lastLoaded, newIds}) {
               <p>{selected.what}</p>
               {selected.impact && selected.impact !== selected.what && <p className="muted">{selected.impact}</p>}
               <div className="links">{selected.record && <a href={selected.record} target="_blank" rel="noreferrer">Record</a>}{selected.sources.map((s, i) => <a key={i} href={s} target="_blank" rel="noreferrer">Source {i + 1}</a>)}</div>
-              {selected.sources.some(s => s.includes('haveibeenpwned.com')) && <div className="d-sub muted">Breach data: <a href="https://haveibeenpwned.com/" target="_blank" rel="noreferrer">Have I Been Pwned</a>, adapted under <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noreferrer">CC BY 4.0</a></div>}
+              {selected.sources.some(s => /^https:\/\/haveibeenpwned\.com\//.test(s)) && <div className="d-sub muted">Breach data: <a href="https://haveibeenpwned.com/" target="_blank" rel="noreferrer">Have I Been Pwned</a>, adapted under <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noreferrer">CC BY 4.0</a></div>}
             </div>
           )}
         </section>
