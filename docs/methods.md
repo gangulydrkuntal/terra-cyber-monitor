@@ -17,6 +17,13 @@ live, not where the organisation is, so they are placed at country level unless 
 Points that share a centre are spread in a small spiral that stays on land for display only; the
 analysis uses the real location.
 
+## Incident summaries
+
+Summaries are built by fixed rules, not copied. `pipeline/summarise.py` takes the incident type and attack
+vector, the count given in the source's headline, and the kinds of data and services its report mentions,
+and writes a new sentence. Sentences containing a negative ("passwords were not included") are skipped, so
+a summary can leave out something a report mentions. Follow the source links for the full account.
+
 ## Source strength
 
 From the websites each incident cites, links are classed as official (regulators, breach portals,
@@ -64,7 +71,7 @@ signals such as CISA's Known Exploited Vulnerabilities list or ransomware leak-s
 
 ## Patterns
 
-- **Attack patterns:** incident text (what happened, cause, vector) as TF-IDF vectors, reduced with SVD
+- **Attack patterns:** our summaries (what happened, cause, vector) as TF-IDF vectors, reduced with SVD
   and grouped with k-means.
 - **Sector × vector:** adjusted standardised residuals of a chi-square test; cells beyond ±1.96 occur
   more or less often than chance at p < 0.05.

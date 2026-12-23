@@ -1,5 +1,13 @@
 # Changelog
 
+## 2026-12-23
+
+- Licence changed to non-commercial: PolyForm Noncommercial 1.0.0 for code, CC BY-NC 4.0 for text,
+  summaries and charts. Copies taken earlier keep the former MIT-with-attribution licence.
+- Incident descriptions rewritten in our own words by `pipeline/summarise.py`; the live feed job uses it too.
+- Source credits added in DATA-SOURCES.md and on the site, including Have I Been Pwned (CC BY 4.0).
+- Attack-pattern groups shift because they are now built from the new summaries.
+
 ## 2026-12-22
 
 - Live feed job now runs daily at 09:17 UTC instead of hourly.

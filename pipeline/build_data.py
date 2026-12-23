@@ -182,6 +182,7 @@ def clean(v):
 
 # ---------------------------------------------------------------- load
 def load():
+    from summarise import own_words
     df = pd.read_csv(ROOT / "data/attacks.csv", dtype=str).fillna("")
     live_p = ROOT / "data/live.json"
     rows = df.to_dict("records")
@@ -191,7 +192,7 @@ def load():
         for r in json.loads(live_p.read_text()):
             if r.get("Record") and r["Record"] not in seen:
                 r["_live"] = True; rows.append(r); seen.add(r["Record"])
-    return rows
+    return [own_words(r) for r in rows]  # no source wording reaches the site
 
 def load_geocache():
     """Reviewed locations from pipeline/geolocate.py (data/geocode-cache.csv); only status 'ok' is used."""
@@ -407,7 +408,8 @@ def topics(inc, k=9):
     from sklearn.decomposition import TruncatedSVD
     docs = [" ".join([i["what"], i["cause"], i["vector"], i["typeRaw"]]) for i in inc]
     from sklearn.feature_extraction.text import ENGLISH_STOP_WORDS
-    sw = list(ENGLISH_STOP_WORDS | {"disclosed", "unspecified", "incident", "said", "according", "reported", "selected", "portal", "does", "reporting", "entity", "classifies", "register", "state", "event", "method", "unconfirmed"})
+    sw = list(ENGLISH_STOP_WORDS | {"disclosed", "unspecified", "incident", "said", "according", "reported", "selected", "portal", "does", "reporting", "entity", "classifies", "register", "state", "event", "method", "unconfirmed",
+              "affecting", "exposing", "involving", "possibly", "services", "disrupted", "disruption", "mentioned", "reports", "data", "specified", "breach", "cyberattack", "attack", "major", "people", "000"})
     vec = TfidfVectorizer(stop_words=sw, min_df=4, max_df=0.5, ngram_range=(1, 2), sublinear_tf=True)
     Xt = vec.fit_transform(docs)
     svd = TruncatedSVD(60, random_state=0); Z = svd.fit_transform(Xt)
