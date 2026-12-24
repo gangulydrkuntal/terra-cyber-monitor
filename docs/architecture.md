@@ -29,7 +29,7 @@ everything heavier is computed ahead of time by a Python pipeline. There is no s
 | `pr-guard.yml` | every pull request | read contents, write PR labels and comments | screens the PR without running its code |
 | `codeql.yml` | push, pull request, weekly | read contents and actions, write security events | static analysis of JavaScript, Python and workflows |
 | `geolocate.yml` | manual | read contents | head-office lookups; uploads the cache as an artifact, never commits |
-| `traffic-snapshot.yml` | daily | read contents | saves repository traffic beyond GitHub's 14 days (needs `TRAFFIC_TOKEN`) |
+| `traffic-snapshot.yml` | daily | read contents | saves repository traffic beyond GitHub's 14 days as an encrypted artifact, never commits (needs `TRAFFIC_TOKEN` and `TRAFFIC_PASSPHRASE`) |
 
 All third-party actions are pinned to full commit SHAs.
 

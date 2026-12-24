@@ -1,9 +1,15 @@
 name: Traffic snapshot
 
 # GitHub keeps repository traffic (views, clones, referring sites, popular pages) for 14 days only.
-# This saves a daily copy as a workflow artifact (kept 90 days) so you can spot unusual spikes,
-# such as scrapers or AI agents cloning the repo. It never commits to the repository.
-# Needs a fine-grained token with "Administration: read" on this repo, saved as the secret TRAFFIC_TOKEN.
+# This saves a daily copy so the owner can spot unusual spikes, such as scrapers cloning the repo.
+# This repo is public, so anyone signed in to GitHub can open its run pages and download its artifacts.
+# The figures are therefore never committed, never printed in the log or run summary, and only leave
+# the runner as a file encrypted with TRAFFIC_PASSPHRASE.
+# Needs two repository secrets; without both, the job skips and collects nothing:
+#   TRAFFIC_TOKEN       fine-grained token with "Administration: read" on this repo
+#   TRAFFIC_PASSPHRASE  long random passphrase, 20 characters or more, also kept somewhere safe
+# To read a snapshot: download the artifact, unzip it, then run
+#   gpg --decrypt traffic.tar.gz.gpg | tar -xz
 on:
   schedule:
     - cron: '23 6 * * *'
@@ -17,27 +23,32 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
-      - name: Fetch traffic data
+      - name: Fetch and encrypt traffic data
         env:
           GH_TOKEN: ${{ secrets.TRAFFIC_TOKEN }}
+          PASSPHRASE: ${{ secrets.TRAFFIC_PASSPHRASE }}
           REPO: ${{ github.repository }}
         run: |
-          if [ -z "$GH_TOKEN" ]; then echo "TRAFFIC_TOKEN secret not set; skipping."; exit 0; fi
-          mkdir -p traffic
+          set -euo pipefail
+          if [ -z "$GH_TOKEN" ] || [ -z "$PASSPHRASE" ]; then
+            echo "TRAFFIC_TOKEN or TRAFFIC_PASSPHRASE secret not set; skipping."; exit 0
+          fi
+          if [ "${#PASSPHRASE}" -lt 20 ]; then
+            echo "::error::TRAFFIC_PASSPHRASE must be at least 20 characters."; exit 1
+          fi
+          plain="$RUNNER_TEMP/traffic"
+          mkdir -p "$plain" encrypted
+          trap 'rm -rf "$plain"' EXIT
           for p in views clones popular/referrers popular/paths; do
-            gh api "repos/$REPO/traffic/$p" > "traffic/$(echo $p | tr / -).json"
+            gh api "repos/$REPO/traffic/$p" > "$plain/${p//\//-}.json"
           done
-          {
-            echo "### Traffic, last 14 days"
-            echo "Views: $(jq '.count' traffic/views.json) (unique $(jq '.uniques' traffic/views.json))"
-            echo "Clones: $(jq '.count' traffic/clones.json) (unique $(jq '.uniques' traffic/clones.json))"
-            echo ""; echo "| Referrer | Views | Unique |"; echo "|---|---|---|"
-            jq -r '.[] | "| \(.referrer) | \(.count) | \(.uniques) |"' traffic/popular-referrers.json
-          } >> "$GITHUB_STEP_SUMMARY"
+          tar -C "$RUNNER_TEMP" -cz traffic | gpg --batch --quiet --pinentry-mode loopback \
+            --passphrase-file <(printf '%s' "$PASSPHRASE") \
+            --symmetric --cipher-algo AES256 --output encrypted/traffic.tar.gz.gpg
+          echo "Encrypted snapshot saved."
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
-        if: always()
         with:
           name: traffic-${{ github.run_id }}
-          path: traffic/
+          path: encrypted/traffic.tar.gz.gpg
           retention-days: 90
           if-no-files-found: ignore

@@ -29,8 +29,10 @@ Please report vulnerabilities privately through **Security → Report a vulnerab
 3. Settings → Code security: turn on Dependabot alerts and security updates, secret scanning with push
    protection, and private vulnerability reporting.
 4. Settings → Pages → Source: GitHub Actions.
-5. Optional: add a fine-grained token with "Administration: read" as the `TRAFFIC_TOKEN` secret to keep
-   daily traffic snapshots beyond GitHub's 14 days.
+5. Optional: to keep daily traffic snapshots beyond GitHub's 14 days, add two secrets: `TRAFFIC_TOKEN`, a
+   fine-grained token with "Administration: read", and `TRAFFIC_PASSPHRASE`, a random passphrase of at
+   least 20 characters. Snapshots are encrypted because artifacts of a public repository can be
+   downloaded by anyone signed in to GitHub. They are never committed.
 6. Settings → Actions → Policies: keep an active policy that targets only `.github/workflows/pr-guard.yml`
    and allows only the event `pull_request_target`. GitHub blocks that event in public repositories by
    default, so PR guard cannot start without it. Do not extend the exception to other workflows.
