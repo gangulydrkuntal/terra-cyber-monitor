@@ -124,7 +124,7 @@ main{overflow:auto;padding:12px 14px 40px}
 .readme{color:#c9d2e0;font-size:12.5px;margin:4px 0 10px;max-width:900px;line-height:1.5}
 
 /* Map zoom buttons (bottom right of the map) */
-.mapzoom{position:absolute;right:10px;bottom:10px;z-index:3;display:flex;flex-direction:column;gap:6px}
+.mapzoom{position:absolute;left:10px;top:10px;z-index:3;display:flex;flex-direction:column;gap:6px}
 .mapzoom button{width:44px;height:44px;min-width:44px;display:flex;align-items:center;justify-content:center;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--text,#e8edf5);font-size:22px;line-height:1;cursor:pointer;padding:0;touch-action:manipulation;box-shadow:0 4px 12px rgba(0,0,0,.35)}
 .mapzoom button:hover,.mapzoom button:focus-visible{border-color:#8fb4ff;outline:none}
 .mapzoom button:active{transform:scale(.95)}

@@ -126,8 +126,15 @@ export default function MapPanel({world, incidents, positions, layers, mode, gi,
 
   const views = globe ? new GlobeView({id: 'globe', resolution: 8}) : new MapView({id: 'map', repeat: true});
   const animate = {transitionDuration: 300, transitionInterpolator: new FlyToInterpolator()};
-  const zoomBy = step => setView(v => ({...v, zoom: Math.min(18, Math.max(0, v.zoom + step)), ...animate}));
-  const fullExtent = () => setView(v => ({...v, longitude: INITIAL.longitude, latitude: INITIAL.latitude, zoom: INITIAL.zoom, bearing: 0, transitionDuration: 800, transitionInterpolator: new FlyToInterpolator()}));
+  const zoomBy = step => setView(v => ({...v, zoom: Math.min(18, Math.max(-3, v.zoom + step)), ...animate}));
+  // Full extent. Flat map: fit the whole world width to the map window at any size (phone or desktop).
+  // Globe: go to the smallest globe the 3D view allows, centred on the world.
+  const fullExtent = e => {
+    const box = e?.currentTarget?.closest('.mapwrap')?.getBoundingClientRect();
+    const w = box ? box.width : 1000;
+    const zoom = globe ? -10 : Math.log2(w / 512);
+    setView(v => ({...v, longitude: 0, latitude: globe ? 0 : 15, zoom, bearing: 0, transitionDuration: 800, transitionInterpolator: new FlyToInterpolator()}));
+  };
   return (
     <DeckGL views={views} viewState={view} onViewStateChange={e => setView(e.viewState)} controller={{dragRotate: !globe, inertia: true}}
       layers={L} getTooltip={tooltip} onClick={({object, layer}) => { if (layer && layer.id === 'points') onSelect(object); }}
