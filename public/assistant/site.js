@@ -6,7 +6,7 @@ const needsKey = engine => !engine.mockLLM && !engine.publisherFundedLLM && (!en
 
 async function providerName(engine) {
   const {providerForApiKey} = await import('../runtime/ui.js');
-  return providerForApiKey(engine.byokKey)?.name || 'AI provider';
+  return providerForApiKey(engine.byokKey)?.name || 'AI';
 }
 
 // Without a key, the key form comes before the chat. With one, the visitor can change or remove it.
