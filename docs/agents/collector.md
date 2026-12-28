@@ -3,7 +3,7 @@
 **Purpose.** Find cyber attacks reported in the last three days that are missing from the incident log
 and add them, so the dashboard stays current.
 
-**Trigger and schedule.** Claude scheduled task, daily at 07:41 Europe/London. Each run is a fresh,
+**Trigger and schedule.** Scheduled AI agent, runs daily at 07:41 Europe/London. Each run is a fresh,
 unattended session that stops when done.
 
 **Inputs.**

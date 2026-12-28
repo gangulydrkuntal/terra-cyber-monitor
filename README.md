@@ -5,7 +5,7 @@ Monitors and predicts global cyber attacks, runs spatial analysis and projects r
 **Live site:** https://gangulydrkuntal.github.io/terra-cyber-monitor/ (once GitHub Pages is on)
 · **Author:** Dr. Kuntal Ganguly · **Licence:** non-commercial ([details](#licence-and-citation))
 
-![Dashboard: world map of reported cyber incidents with sector, date and layer menus, headline stats and charts](docs/img/dashboard.jpg)
+![Animated tour of the dashboard: 2D map, hotspots, 3D globe, sector filters, 30-day prediction and the agents at work](docs/img/dashboard.gif)
 
 An interactive WebGL dashboard of 1,100+ publicly reported cyber incidents since December 2025. Every
 number, chart and model follows the filters you choose, and a small team of agents keeps the data fresh
