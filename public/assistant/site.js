@@ -30,6 +30,21 @@ async function keyControls(engine, waiting) {
   });
 }
 
+// The runtime's badge says "awaiting verification" until the first reply arrives, which reads as if something were
+// still loading. Say what is really happening: nothing until a question is sent, then waiting for the AI provider.
+function plainBadge(app) {
+  const badge = app.querySelector('.ns-llmbadge.pending');
+  if (!badge) return;
+  const update = () => {
+    if (!badge.classList.contains('pending')) return observer.disconnect();
+    const text = app.querySelector('.ns-turn-status') ? 'Waiting for the AI provider…' : 'Key saved. Ask a question.';
+    if (badge.textContent !== text) badge.textContent = text;
+  };
+  const observer = new MutationObserver(update);
+  observer.observe(app, {childList: true, subtree: true});
+  update();
+}
+
 async function start() {
   const status = document.querySelector('#assistant-status');
   const siteBase = new URL('../', import.meta.url).href; // the folder with agent-manifest.json
@@ -38,6 +53,7 @@ async function start() {
     const {engine} = await boot('#agent-app', {originUrl: siteBase, sandboxWorkerUrl: new URL('runtime/sandbox-worker.js', siteBase).href});
     const waiting = needsKey(engine);
     await keyControls(engine, waiting);
+    plainBadge(document.querySelector('#agent-app'));
     status.textContent = waiting ? 'This assistant runs on your own AI key. Add one below to start.' : `Running on your own ${await providerName(engine)} key.`;
     const first = document.querySelector('#ns-msgs .ns-msg.bot');
     if (!waiting && first) first.textContent = GREETING;

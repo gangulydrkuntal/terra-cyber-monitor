@@ -9,8 +9,9 @@ after the tab closes.
 **Inputs.** The visitor's message, and the incidents and model the page has already loaded.
 
 **Steps.**
-1. `monitor_guide` answers questions about incidents and counts, and changes the map when asked.
-2. For predictions, hot spots and reliability it asks `risk_analyst`, which reads the model, its backtest
+1. `monitor_guide` answers questions about incidents, counts and the 30-day chance for a place or sector, and changes
+   the map when asked. It calls the actions it needs together, so a question takes fewer calls to the AI provider.
+2. For hot spots and how far to trust a prediction it asks `risk_analyst`, which reads the model, its backtest
    and the data's caveats.
 3. Both use the page's own operations in `public/assistant/site-actions.js`.
 
@@ -44,3 +45,4 @@ files (`cyber_monitor.network.json`, `agent-mcp.json`, `.well-known/`, `bridge/`
 
 **Change history.**
 - 2026-12-28: created.
+- 2026-12-29: `monitor_guide` reads predictions itself, for fewer calls to the AI provider; clearer waiting label.

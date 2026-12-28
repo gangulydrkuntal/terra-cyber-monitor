@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-29
+
+- "Ask the monitor" answers prediction questions with fewer calls to the AI provider, and says when it is waiting for it.
+
 ## 2026-12-28
 
 - "Ask the monitor": an assistant of two agents that runs in the visitor's browser, answers from the site's data and
