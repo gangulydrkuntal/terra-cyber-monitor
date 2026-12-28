@@ -1,0 +1,84 @@
+{
+  "brand": "Ask the monitor",
+  "networks": [
+    {
+      "name": "cyber_monitor",
+      "front_man": "monitor_guide",
+      "hocon": "./cyber_monitor.network.json",
+      "description": "Ask about publicly reported cyber attacks, trends, hot spots and the 30-day prediction, or ask me to set up the map.",
+      "tags": [
+        "agentified-website",
+        "cybersecurity",
+        "dashboard"
+      ],
+      "sample_queries": [
+        "Which sectors had the most reported ransomware incidents in the last three months?",
+        "Show healthcare incidents in Japan on the map.",
+        "What is the chance of a reported incident in German manufacturing in the next 30 days, and how good is that model?",
+        "Where are the hot spots right now, and are they real or a reporting effect?",
+        "Can you check whether my company has been hacked?"
+      ]
+    }
+  ],
+  "llm_router": {
+    "base_url": "https://api.otari.ai/api/v1",
+    "mock": false,
+    "byok_router": "https://api.otari.ai/api/v1"
+  },
+  "allowed_peers": [],
+  "peer_policy": {
+    "mode": "closed",
+    "deny_origins": [],
+    "note": "Local agents and page-local actions only."
+  },
+  "agent_mcp": {
+    "protocol": "nsdeploy-agent-mcp/v1",
+    "network": "cyber_monitor",
+    "front_man": "monitor_guide",
+    "available": false,
+    "reason": "This is a static bundle; a public MCP facade requires an application host."
+  },
+  "theme": {
+    "primary": "#1f6fc4"
+  },
+  "linking": {
+    "protocol": "nsdeploy-link/v1",
+    "exports": [
+      {
+        "network": "cyber_monitor",
+        "front_man": "monitor_guide",
+        "aliases": [
+          "cyber_monitor",
+          "monitor_guide"
+        ],
+        "url": "cyber_monitor"
+      }
+    ],
+    "imports": [],
+    "link_updates": {
+      "mode": "browser-local"
+    }
+  },
+  "deployment": {
+    "mode": "static",
+    "self_contained_runtime": true,
+    "browser_mock": false,
+    "direct_byok": true,
+    "direct_mcp_requires_cors": true,
+    "public_mcp_facade": false
+  },
+  "actions": {
+    "version": 1,
+    "module": "./assistant/site-actions.js",
+    "bridge": "./bridge/action-bridge.html",
+    "agentTools": [
+      "get_monitor_state",
+      "search_incidents",
+      "count_incidents",
+      "set_map_view",
+      "show_incident",
+      "get_predictions",
+      "get_hot_spots"
+    ]
+  }
+}

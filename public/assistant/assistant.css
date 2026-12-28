@@ -1,0 +1,27 @@
+.as-launch{position:fixed;right:190px;bottom:18px;z-index:40;padding:10px 16px;border-radius:24px;border:1px solid rgba(106,171,241,.6);background:#123a68;color:#fff;font:600 13px Inter,system-ui,sans-serif;cursor:pointer}
+.as-launch[hidden]{display:none}
+.as-launch:hover{background:#1a4d88}
+.as-panel{display:none;position:fixed;right:18px;top:64px;bottom:72px;width:min(460px,calc(100vw - 36px));z-index:45;flex-direction:column;gap:8px;overflow:auto;padding:14px 16px;background:#0b1424;border:1px solid rgba(255,255,255,.16);border-radius:14px;box-shadow:0 20px 60px rgba(0,0,0,.6);outline:none}
+.as-panel.open{display:flex}
+.as-top{display:flex;justify-content:space-between;align-items:center}.as-top h2{margin:0;font-size:17px}
+.as-x{background:none;border:0;font-size:22px;line-height:1;padding:4px 8px;color:#e8edf5}
+.as-panel p{margin:0}.as-note,#assistant-status{color:#a5b0c2;font-size:12px}
+#agent-app{--ns-font:Inter,system-ui,sans-serif;--ns-bg:#0f1a2e;--ns-fg:#e8edf5;--ns-primary:#1f6fc4;--ns-accent:#1f6fc4;--ns-border:rgba(255,255,255,.16);--ns-panelbg:#0f1a2e;--ns-msgbg:#1a2740;--ns-muted:#a5b0c2;color:#e8edf5;display:flex;flex-direction:column;gap:8px}
+.as-panel>*,#agent-app>*{flex-shrink:0}
+#agent-app [data-ns-slot]{position:relative;min-height:0;height:auto}
+#agent-app.ns-composed-app [data-ns-slot="chat"]{height:max(340px,50vh)}
+#agent-app [data-ns-slot="chat"]>.ns-chat{background:var(--ns-bg);height:100%;min-height:0}
+#agent-app .ns-header{flex-wrap:wrap}
+#agent-app .ns-msg{overflow-wrap:break-word}
+#agent-app button{margin:0}
+#agent-app input[type=checkbox],#agent-app input[type=radio]{width:auto}
+@media (max-width:900px){.as-launch{right:auto;left:18px}.as-panel{left:8px;right:8px;top:8px;bottom:68px;width:auto}}
+#agent-app .ns-title,#agent-app .ns-brand{display:none}
+/* The runtime's own cards and dialogs are light by default; match them to the dark dashboard. */
+#agent-app{color-scheme:dark}
+#agent-app a{color:#8fc1f7}
+#agent-app :is(.ns-anode,.ns-modal-card,.ns-modal-card pre,.ns-mact,.ns-consent,.ns-linker,.ns-widget,.ns-w-choice,.ns-tbox,.ns-row,.ns-row pre,.ns-node){background:#16233a;color:#e8edf5}
+#agent-app .ns-w-choice:hover:not(:disabled){background:#1d2e4b}
+#agent-app :is(input,select,textarea){background:#0b1424;color:#e8edf5}
+#agent-app .ns-key-providers a{color:#8fc1f7;border-color:#3d6fa8}
+#agent-app .ns-w-cmeta{color:#8fc1f7}
