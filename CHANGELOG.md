@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-12-28
+
+- README opens with an animated tour of the dashboard instead of a static screenshot.
+- Agent pages call the Collector and Validator "scheduled AI agents".
+
 ## 2026-12-23
 
 - Licence changed to non-commercial: PolyForm Noncommercial 1.0.0 for code, CC BY-NC 4.0 for text,
