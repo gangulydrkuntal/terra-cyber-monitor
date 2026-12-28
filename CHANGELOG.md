@@ -3,6 +3,7 @@
 ## 2026-12-28
 
 - README opens with an animated tour of the dashboard instead of a static screenshot.
+- Agent pages call the Collector and Validator "scheduled AI agents".
 
 ## 2026-12-23
 

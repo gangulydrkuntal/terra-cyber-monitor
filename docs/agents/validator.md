@@ -2,7 +2,7 @@
 
 **Purpose.** Independently fact-check incidents in the log and record how well each one is confirmed.
 
-**Trigger and schedule.** Claude scheduled task, daily at 08:41 Europe/London, one hour after the
+**Trigger and schedule.** Scheduled AI agent, runs daily at 08:41 Europe/London, one hour after the
 collector. Fresh unattended session each run.
 
 **Inputs.** The incident log; the cited source links; web search for independent confirmation.
