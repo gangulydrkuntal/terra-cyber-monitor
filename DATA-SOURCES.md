@@ -23,7 +23,7 @@ them endorses this project. The project's own licences do not cover them.
 | US provider register (NPPES) and US Census geocoder | US healthcare addresses | US government data |
 | [Wikidata](https://www.wikidata.org/) | Head offices elsewhere | CC0 |
 
-The software libraries this project uses keep their own licences.
+The software libraries this project uses keep their own licences. The agent runtime in `public/runtime/` is Apache 2.0.
 
 ## How summaries are written
 

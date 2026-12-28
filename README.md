@@ -5,7 +5,7 @@ Monitors and predicts global cyber attacks, runs spatial analysis and projects r
 **Live site:** https://gangulydrkuntal.github.io/terra-cyber-monitor/ (once GitHub Pages is on)
 · **Author:** Dr. Kuntal Ganguly · **Licence:** non-commercial ([details](#licence-and-citation))
 
-![Animated tour of the dashboard: 2D map, hotspots, 3D globe, sector filters, 30-day prediction and the agents at work](docs/img/dashboard.gif)
+![Animated tour of the dashboard: 2D map, hotspots, 3D globe, sector filters, 30-day prediction, the Ask the monitor assistant and the agents at work](docs/img/dashboard.gif)
 
 An interactive WebGL dashboard of 1,100+ publicly reported cyber incidents since December 2025. Every
 number, chart and model follows the filters you choose, and a small team of agents keeps the data fresh
@@ -20,6 +20,7 @@ and checked.
 | Spatial analysis | Getis-Ord Gi* hot and cold spots with false-discovery-rate control, emerging hot-spot trends, global Moran's I, DBSCAN clusters |
 | Prediction | chance of at least one reported incident in the next 30 days for every place × sector pair, backtested against a simple baseline |
 | Patterns | attack-pattern clusters from incident text, sector × vector associations, unusual weeks |
+| Ask the monitor | an assistant that runs in your browser with your own AI key: ask about incidents, trends and the prediction, or have it set up the map |
 | Agents at work | a pop-up that replays how each incident was found, checked and mapped |
 
 ## How it works
@@ -54,6 +55,7 @@ More detail: [architecture](docs/architecture.md) · [methods](docs/methods.md) 
 | Collector | Finds newly reported attacks and adds them as *Unverified* | Daily 07:41 London | [collector](docs/agents/collector.md) |
 | Validator | Cross-checks sources and marks each incident Confirmed, Partly confirmed, Single source or Disputed | Daily 08:41 London | [validator](docs/agents/validator.md) |
 | Live feed job | Reads the CyberOutages RSS feed and redeploys the site with new incidents | Daily 09:17 UTC | [live-feed](docs/agents/live-feed.md) |
+| Ask the monitor | Answers visitors' questions from the site's data and steers the map | When a visitor asks | [ask-the-monitor](docs/agents/ask-the-monitor.md) |
 | PR guard | Screens every pull request for secrets, prompt injection, risky workflow changes and suspicious accounts | Every pull request | [pr-guard](docs/agents/pr-guard.md) |
 | Head-office finder | Looks up victims' head-office addresses in public registers | By hand | [head-office-finder](docs/agents/head-office-finder.md) |
 
@@ -83,6 +85,7 @@ npm install
 pip install -r requirements.txt
 npm run data      # geocoding, spatial and ML pipeline -> public/data/*.json
 npm run dev       # http://localhost:5173
+npm test          # checks the assistant's network and actions
 ```
 
 ## Deploy
@@ -103,7 +106,8 @@ See [SECURITY.md](SECURITY.md) for the protections and the repository settings t
 data/            incident log, geocode cache, agent run log
 docs/            architecture, methods, data dictionary, one page per agent
 pipeline/        Python and Node data pipeline (geocoding, ML, live feed, head-office lookups)
-public/          static files and the generated data the site loads
+public/          static files, the generated data the site loads, and the assistant:
+                 agent-manifest.json, cyber_monitor.hocon, assistant/ (actions, panel), runtime/ (third party)
 src/             React app: App.jsx (layout, filters, charts), MapPanel.jsx (deck.gl),
                  analysis.js (in-browser statistics), AgentOps.jsx (agents pop-up)
 .github/         workflows, PR guard script, Dependabot, CODEOWNERS
@@ -114,6 +118,8 @@ src/             React app: App.jsx (layout, filters, charts), MapPanel.jsx (dec
 This project is for **non-commercial use**.
 
 - **Code:** [PolyForm Noncommercial 1.0.0](LICENSE).
+- **Agent runtime:** `public/runtime/` is copied from [agentic-web](https://github.com/cognizant-ai-labs/agentic-web) under
+  [Apache 2.0](public/runtime/LICENSE.txt). `public/assistant/site.js` and `public/cyber_monitor.hocon` adapt its templates.
 - **Text, documentation, summaries and charts:** [CC BY-NC 4.0](LICENSE-CONTENT.md).
 - **Third-party data:** stays under its owners' terms, see [DATA-SOURCES.md](DATA-SOURCES.md). Includes
   data from [Have I Been Pwned](https://haveibeenpwned.com/) and [GeoNames](https://www.geonames.org/),

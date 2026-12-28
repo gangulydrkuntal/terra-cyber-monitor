@@ -2,6 +2,9 @@
 
 ## 2026-12-28
 
+- "Ask the monitor": an assistant of two agents that runs in the visitor's browser, answers from the site's data and
+  steers the map. It runs on the visitor's own AI key, which they can change or remove in the panel.
+- The map's pulse animation slows down on devices that draw slowly, so the page stays responsive.
 - README opens with an animated tour of the dashboard instead of a static screenshot.
 - Agent pages call the Collector and Validator "scheduled AI agents".
 
