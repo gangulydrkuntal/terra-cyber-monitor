@@ -13,14 +13,15 @@ permissions:
   pull-requests: write
   issues: write
 
+# Every event runs the full screening, so whichever run survives the cancelling below has screened the PR.
+# Do not add an `if:` that skips some label events: Dependabot labels its PRs as it opens them, and a skipped
+# run still cancels the real one. The guard's own labels are set with the job token, which starts no new runs.
 concurrency:
   group: pr-guard-${{ github.event.pull_request.number }}
   cancel-in-progress: true
 
 jobs:
   guard:
-    # Labels the guard sets itself would otherwise re-trigger it; only the owner's approval label matters.
-    if: (github.event.action != 'labeled' && github.event.action != 'unlabeled') || github.event.label.name == 'guard:owner-approved'
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:

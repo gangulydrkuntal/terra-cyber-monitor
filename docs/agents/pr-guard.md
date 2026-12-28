@@ -4,7 +4,8 @@
 merges it.
 
 **Trigger and schedule.** GitHub Action `pr-guard.yml` on every pull request (opened, updated, edited,
-reopened, ready for review), and when the owner adds the `guard:owner-approved` label.
+reopened, ready for review) and on every label change, including Dependabot's PRs. When several events
+arrive together, only one run finishes; the others show as cancelled, which is normal.
 
 **Inputs.** The PR's metadata, author account details and file diffs, read through the GitHub API.
 The PR's code is never checked out or run; the guard script always comes from `main`.
@@ -51,3 +52,5 @@ replacement for review. Expected high scores on legitimate workflow changes.
 - 2026-12-21: created; stopped re-running on its own labels; Dependabot from this repo recognised.
 - 2026-12-23: documented the Actions policy it needs, after GitHub's new default block stopped it from
   22 December, when the repository became public.
+- 2026-12-28: every label change now runs the full screening. Skipping other people's labels had let
+  Dependabot's own labels cancel the real run, so PR #25 was never screened.
