@@ -1,0 +1,18 @@
+{
+  "protocol": "nsdeploy-link/v1",
+  "exports": [
+    {
+      "network": "cyber_monitor",
+      "front_man": "monitor_guide",
+      "aliases": [
+        "cyber_monitor",
+        "monitor_guide"
+      ],
+      "url": "cyber_monitor"
+    }
+  ],
+  "imports": [],
+  "link_updates": {
+    "mode": "browser-local"
+  }
+}

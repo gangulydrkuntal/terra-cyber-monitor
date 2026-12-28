@@ -1,0 +1,10 @@
+{
+  "networks": [
+    {
+      "name": "cyber_monitor"
+    }
+  ],
+  "actions": {
+    "version": 1
+  }
+}

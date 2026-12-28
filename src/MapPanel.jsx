@@ -44,8 +44,10 @@ export default function MapPanel({world, incidents, positions, layers, mode, gi,
   const [view, setView] = useState(INITIAL);
   const [tick, setTick] = useState(0);
   useEffect(() => { // pulse animation for recent / live incidents
-    let raf, last = 0;
-    const loop = t => { if (t - last > 40) { setTick(t / 1000); last = t; } raf = requestAnimationFrame(loop); };
+    let raf, last = 0, prev = 0, wait = 40;
+    // when drawing a frame is slow (no graphics card, old phone), pulse less often so the page stays responsive
+    const loop = t => { const gap = t - prev; prev = t; if (gap > 100 && gap < 5000) wait = gap * 8; else if (gap < 30) wait = Math.max(40, wait * 0.98);
+      if (t - last > wait) { setTick(t / 1000); last = t; } raf = requestAnimationFrame(loop); };
     raf = requestAnimationFrame(loop);
     return () => cancelAnimationFrame(raf);
   }, []);

@@ -2,6 +2,7 @@ import {useEffect, useMemo, useState, useCallback, useRef} from 'react';
 import MapPanel, {FAMILY_COLORS, SECTOR_COLORS, family} from './MapPanel.jsx';
 import Chart, {barOption, axisStyle, INK} from './Chart.jsx';
 import {getisOrd, emerging, dbscan, hawkes, association, spread, monthsBetween} from './analysis.js';
+import usePageApi from './pageApi.js';
 
 // Country names as they appear in the India-view Natural Earth boundaries (pipeline/countries-india-view.topo.json)
 const ALIAS = {'South Korea': 'Republic of Korea', 'Türkiye': 'Turkey', 'Congo - Brazzaville': 'Republic of the Congo'};
@@ -127,6 +128,8 @@ export default function App({data, model, world, lastLoaded, newIds}) {
   }, [filtered, maxD, newIds]);
 
   const select = d => { setSelected(d); if (d && d.lon != null) setFlyTo([d.lon, d.lat, d.precision === 'hq' || d.precision === 'site' ? 7 : d.precision === 'city' ? 5 : 3.5, Date.now()]); };
+
+  usePageApi({enriched, model, filtered, gi, sel, q, from, to, mode, layers, selected, setSel, setQ, setFrom, setTo, setMode, setLayers, setFlyTo, setPlaying, clearAll, select});
 
   // ----- options for charts
   const weekly = useMemo(() => {
