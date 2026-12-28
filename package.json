@@ -10,9 +10,9 @@
     "live": "python3 pipeline/fetch_live.py"
   },
   "dependencies": {
-    "@deck.gl/react": "^9.4.2",
+    "@deck.gl/react": "^9.4.3",
     "d3-geo": "^3.1.2",
-    "deck.gl": "^9.4.2",
+    "deck.gl": "^9.4.3",
     "echarts": "^5.6.0",
     "react": "^18.3.1",
     "react-dom": "^18.3.1",
