@@ -6,7 +6,7 @@
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview",
-    "test": "node --test tests/*.test.mjs",
+    "test": "node --test tests/*.test.mjs && python3 -m unittest discover -s tests",
     "data": "node pipeline/centroids.mjs && python3 pipeline/build_data.py && python3 pipeline/build_agents.py",
     "live": "python3 pipeline/fetch_live.py"
   },

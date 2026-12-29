@@ -1,6 +1,10 @@
 """Bring incidents checked by the validator from the tracker sheet into data/attacks.csv.
 
-    python3 pipeline/sync_log.py tracker.xlsx        # the sheet, exported as .xlsx (needs openpyxl)
+    python3 pipeline/sync_log.py tracker.xlsx                      # the sheet, exported as .xlsx (needs openpyxl)
+    python3 pipeline/sync_log.py tracker.xlsx --out data/tracker   # leave the log alone, write the changes there
+
+The publisher agent uses --out every day: verified.csv then holds only the rows that differ from the log on
+main, and pipeline/merge_tracker.py adds them when the site is built.
 
 Only rows the validator marked Confirmed or Partly confirmed are copied. Unverified, Single source,
 Disputed and unmarked rows stay in the sheet, and a copied row that later loses its status is taken out
@@ -17,12 +21,12 @@ from datetime import date, datetime
 from pathlib import Path
 
 from build_data import same_incident
+from merge_tracker import PUBLISH, WITHDRAWN, merge_rows, write
 from summarise import COUNT, HEDGE, own_words
 
 ROOT = Path(__file__).resolve().parent.parent
 LOG = ROOT / "data/attacks.csv"
 STATUS = "Verification"
-PUBLISH = {"Confirmed", "Partly confirmed"}
 # Rows that are part of another row's incident: they would count it twice.
 PART_OF_OTHER = {"Seruyan civil registry office (Dukcapil)": "Indonesia civil registration system"}
 
@@ -79,10 +83,12 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("sheet")
     ap.add_argument("--live", help="the site's data/live.json, to look for the same incident under another link")
+    ap.add_argument("--out", type=Path, help="write the changes to verified.csv in this folder instead of editing the log")
     a = ap.parse_args()
     with open(LOG, newline="", encoding="utf-8") as f:
         rd = csv.DictReader(f); cols = list(rd.fieldnames); log = list(rd)
     if STATUS not in cols: cols.append(STATUS)
+    before = {key(r): dict(r) for r in log}
     at = {key(r): i for i, r in enumerate(log)}
     done, new, gone = Counter(), [], set()
     for s in read_sheet(a.sheet):
@@ -99,12 +105,20 @@ def main():
         if i is None: new.append(row); done["added"] += 1
         else: log[i] = row; done["refreshed"] += 1
     log = sorted([r for i, r in enumerate(log) if i not in gone] + new, key=lambda r: r["Reported date"], reverse=True)
-    with open(LOG, "w", newline="", encoding="utf-8") as f:
-        w = csv.DictWriter(f, cols, restval="", lineterminator="\n"); w.writeheader(); w.writerows(log)
+    log = [{c: r.get(c, "") for c in cols} for r in log]
+    pairs = same_incident()
+    if a.out:
+        now = {key(r) for r in log}
+        changes = [r for r in log if before.get(key(r)) != r] + [{**r, STATUS: WITHDRAWN} for k, r in before.items() if k not in now]
+        merge_rows(list(before.values()), changes, date.today())  # the same checks as in the build
+        a.out.mkdir(parents=True, exist_ok=True); write(a.out / "verified.csv", cols, changes)
+        print(f"{len(changes)} rows differ from the log")
+        pairs |= same_incident(a.out / "same-incident.csv")
+    else: write(LOG, cols, log)
     print(dict(done), "| log now", len(log))
     if a.live:
         checked = [r for r in log if r.get(STATUS)]
-        for q, r in likely_pairs(checked, json.loads(Path(a.live).read_text()), same_incident()):
+        for q, r in likely_pairs(checked, json.loads(Path(a.live).read_text()), pairs):
             print("same incident?", q["Reported date"], q["Victim"], q["Record"], "<->", r["Reported date"], r["Victim"], r["Record"])
 
 if __name__ == "__main__":

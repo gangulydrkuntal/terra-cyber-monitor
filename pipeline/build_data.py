@@ -182,9 +182,8 @@ def clean(v):
     return "" if v is None or (isinstance(v, float) and math.isnan(v)) else str(v)
 
 # ---------------------------------------------------------------- load
-def same_incident():
+def same_incident(p=ROOT / "data/same-incident.csv"):
     """Record links of live rows that the log already covers under another link (reviewed by hand)."""
-    p = ROOT / "data/same-incident.csv"
     if not p.exists(): return {}
     with open(p, newline="", encoding="utf-8") as f:
         return {r["live record"]: r["log record"] for r in csv.DictReader(f)}

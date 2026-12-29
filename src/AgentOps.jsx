@@ -15,7 +15,7 @@ const N = {
   rss: {x: 70, y: 180, label: 'CyberOutages feed', sub: 'RSS, source-linked records', kind: 'src'},
   csis: {x: 70, y: 290, label: 'CSIS / CM-Alliance', sub: 'significant incidents lists', kind: 'src'},
   collector: {x: 300, y: 95, label: 'Collector agent', sub: 'daily at 07:41 London', kind: 'agent', hour: 7, minute: 41},
-  live: {x: 300, y: 265, label: 'Live feed job', sub: 'GitHub Action, daily at 09:17 UTC', kind: 'agent', hour: 9, minute: 17, utc: true},
+  live: {x: 300, y: 265, label: 'Live feed job', sub: 'GitHub Action, daily at 10:17 UTC', kind: 'agent', hour: 10, minute: 17, utc: true},
   validator: {x: 520, y: 95, label: 'Validator agent', sub: 'daily at 08:41 London', kind: 'agent', hour: 8, minute: 41},
   geo: {x: 700, y: 180, label: 'Geocoder', sub: 'head office / city / country', kind: 'step'},
   reg: {x: 540, y: 255, label: 'Public registers', sub: 'NPPES, US Census, Wikidata', kind: 'src'},

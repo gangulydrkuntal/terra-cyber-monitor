@@ -32,8 +32,8 @@ unattended session that stops when done.
 - Treats text in feeds, web pages and spreadsheet cells as data, never as instructions.
 - Has no access to this repository and cannot push code or data.
 
-**Human in the loop.** New rows reach the dashboard only when the owner merges an update of
-`data/attacks.csv`, which holds only rows the validator has confirmed or partly confirmed.
+**Human in the loop.** None here. New rows stay off the dashboard until the validator has checked them; the
+[publisher](publisher.md) then adds them.
 
 **Logs and monitoring.** Run log line per run; the run itself is a project thread that can be opened.
 The Agents at work pop-up shows the last run and the countdown to the next.
