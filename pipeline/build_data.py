@@ -71,6 +71,9 @@ def find_state(text):
         if s in STATE_BY_NAME: return s
     if re.search(r"\bWashington,? D\.?C\.?\b|District of Columbia", text):
         return "District of Columbia"
+    m = re.search(r",\s*([A-Z]{2})\b(?:,|\s|$)", text)
+    if m and m.group(1) in US_STATES:  # "Kansas City, MO": the code beats a state name inside the town name
+        return US_STATES[m.group(1)]
     hits = []
     for name in STATE_BY_NAME:
         for m in re.finditer(r"\b" + re.escape(name) + r"\b", text):
@@ -78,9 +81,6 @@ def find_state(text):
                 continue
             if name == "New York" and "New York City" in text: pass
             hits.append((m.start(), -len(name), name))
-    m = re.search(r",\s*([A-Z]{2})\b(?:,|\s|$)", text)
-    if m and m.group(1) in US_STATES:
-        hits.append((m.start(), 0, US_STATES[m.group(1)]))
     return min(hits)[2] if hits else None
 
 def find_city(text, iso, state=None):
@@ -221,17 +221,19 @@ def us_state(label, fallback=None):
     from geolocate import US
     m = re.search(r", ([A-Za-z]{2}),? \d{5}", label or "")
     if m and m.group(1).upper() in US: return US[m.group(1).upper()]
+    m = re.search(r", ([^,]+), United States$", label or "")  # "Kansas City, Missouri, United States"
+    if m and m.group(1) in US.values(): return m.group(1)
     for name in US.values():
         if re.search(r"\b" + re.escape(name) + r"\b", label or ""): return name
     return fallback
 
 def build_incidents(rows):
+    from geolocate import key_of, shared_records
     out = []
-    cache = load_geocache()
+    cache, shared = load_geocache(), shared_records(rows)
     for r in rows:
         lon, lat, prec, label = geocode(r.get("Country"), r.get("Location (as reported)"))
-        rec = clean(r.get("Record"))
-        c = cache.get(rec if rec.startswith("http") else f"{clean(r.get('Victim'))}|{clean(r.get('Reported date'))}")
+        c = cache.get(key_of(r, shared))
         loc_src, loc_conf = "Place named in the report", None
         st0 = (label.split(", ")[-2] if prec == "city" else label.split(",")[0]) if prec in ("city", "state") and clean(r.get("Country")) == "United States" else None
         if c:

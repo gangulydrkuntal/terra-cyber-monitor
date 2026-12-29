@@ -28,7 +28,7 @@
 
 ## `data/geocode-cache.csv` (reviewed locations)
 
-`key` (record link, or victim and date), `victim`, `country`, `lat`, `lon`, `precision` (site, hq,
+`key` (record link, or victim and date when rows share a link), `victim`, `country`, `lat`, `lon`, `precision` (site, hq,
 city, state, country), `label`, `source`, `confidence` (name match 0–1), `status` (ok, review,
 rejected; only ok is used), `note`.
 
