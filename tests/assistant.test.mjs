@@ -88,3 +88,19 @@ test('results stay under the runtime limit of 64 KB', () => {
   globalThis.CyberMonitor = page();
   for (const r of [action('get_monitor_state')(), search(data, {limit: 15}), tally(data, {group_by: 'country', limit: 40}), predictions(model, {limit: 20})]) assert.ok(JSON.stringify(r).length < 64000);
 });
+
+test('index.html preloads every module the assistant needs', async () => {
+  const html = await readFile(new URL('../index.html', import.meta.url), 'utf8');
+  const listed = [...html.matchAll(/rel="modulepreload" href="\.\/([^"]+)"/g)].map(m => m[1]).sort();
+  const seen = new Set();
+  const walk = async path => {
+    if (seen.has(path)) return;
+    seen.add(path);
+    const code = await readFile(new URL(`../public/${path}`, import.meta.url), 'utf8');
+    for (const m of code.matchAll(/^\s*(?:import|export)\b[^'"();]*?from\s*["'](\.[^"']+)["']|^\s*import\s*["'](\.[^"']+)["']/gm)) {
+      await walk(new URL(m[1] || m[2], `file:///${path}`).pathname.slice(1));
+    }
+  };
+  for (const path of ['assistant/site.js', 'runtime/index.js', 'assistant/site-actions.js']) await walk(path);
+  assert.deepEqual(listed, [...seen].sort());
+});

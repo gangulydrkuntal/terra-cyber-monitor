@@ -2,7 +2,7 @@
 
 ## 2026-12-29
 
-- "Ask the monitor" answers prediction questions with fewer calls to the AI provider, and says when it is waiting for it.
+- "Ask the monitor" answers prediction questions with fewer calls to the AI provider, and says when it is waiting for it. Its files load together, so it is ready sooner after a key is saved.
 
 ## 2026-12-28
 
