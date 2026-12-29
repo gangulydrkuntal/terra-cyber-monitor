@@ -1,7 +1,8 @@
 """Refine incident locations to the most exact public place available and cache the result.
 
-Output: data/geocode-cache.csv, one row per incident key (Record URL, or victim|date), with
-lat, lon, precision (site | hq | city | state | country), label, source, confidence (0-1) and a note.
+Output: data/geocode-cache.csv, one row per incident key (Record URL, or victim|date when the
+row has no URL or shares it with other rows, as roundup pages do), with lat, lon,
+precision (site | hq | city | state | country), label, source, confidence (0-1) and a note.
 build_data.py uses a cached row instead of its own text geocoder whenever one exists, so every
 location shown on the map can be traced to a source and reviewed in a pull request.
 
@@ -16,6 +17,7 @@ Matches that are not clearly unique are written with status "review" and are not
 until the owner accepts them (status "ok").
 """
 import argparse, csv, json, re, sys, time, unicodedata, urllib.error, urllib.parse, urllib.request
+from collections import Counter
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -36,9 +38,15 @@ def norm(s):
     s = unicodedata.normalize("NFKD", s or "").encode("ascii", "ignore").decode().lower()
     return re.sub(r"[^a-z0-9]+", " ", s).strip()
 
-def key_of(r):
+def shared_records(rows):
+    """Record links used by more than one row (roundup pages): they do not identify a single incident."""
+    n = Counter((r.get("Record") or "").strip() for r in rows)
+    return {rec for rec, k in n.items() if k > 1}
+
+def key_of(r, shared):
     rec = (r.get("Record") or "").strip()
-    return rec if rec.startswith("http") else f"{r.get('Victim','')}|{r.get('Reported date','')}"
+    if rec.startswith("http") and rec not in shared: return rec
+    return f"{r.get('Victim') or ''}|{r.get('Reported date') or ''}"
 
 def load_cache():
     if not CACHE.exists(): return {}
@@ -214,12 +222,12 @@ def main():
     a = ap.parse_args()
     with open(ROOT / "data/attacks.csv", newline="", encoding="utf-8") as f:
         rows = list(csv.DictReader(f))
-    cache = load_cache()
+    cache, shared = load_cache(), shared_records(rows)
     towns = iso = None
     if a.towns: towns, iso = load_towns(a.towns)
     done = 0
     for r in rows:
-        k = key_of(r); victim = r["Victim"]; country = r["Country"]; loc = r["Location (as reported)"]
+        k = key_of(r, shared); victim = r["Victim"]; country = r["Country"]; loc = r["Location (as reported)"]
         prev = cache.get(k)
         if prev and prev["status"] in ("ok", "review", "rejected") and prev["precision"] in ("site", "hq"): continue
         base = {"key": k, "victim": victim, "country": country}
@@ -251,7 +259,6 @@ def main():
             if done % 25 == 0: save_cache(cache); print("progress", done, flush=True)
             time.sleep(0.4)
     save_cache(cache)
-    from collections import Counter
     print("cache rows", len(cache), Counter((c["precision"], c["status"]) for c in cache.values()))
 
 if __name__ == "__main__":

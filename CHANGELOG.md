@@ -11,6 +11,8 @@
 - Refreshing the page always loads the newest assistant; browsers could keep an old one for ten minutes.
 - Counts it gives after changing the map are always for the new view; on slow devices they could be for the old one.
 - The assistant's window can be resized, made bigger and minimised.
+- Fixed: 72 incidents taken from roundup pages were drawn in the wrong city (Seoul, Saint-Mandé or Columbus), because
+  rows sharing one record link also shared one saved location. Each now has its own.
 
 ## 2026-12-28
 
