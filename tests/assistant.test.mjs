@@ -157,3 +157,22 @@ test('the map takes the location precision filter and everyday words', async () 
   assert.deepEqual(p.calls[0].filters, {precision: ['city'], sectorGroup: ['Healthcare']});
   delete globalThis.CyberMonitor;
 });
+
+test('a category word in the text search is moved to its filter', async () => {
+  const yes = data.filter(d => d.outage === 'Yes'), japan = yes.filter(d => d.country.split(', ').includes('Japan'));
+  for (const text of ['outage', 'Outages', 'caused outage', 'service disruption', 'outage-related incidents', 'downtime']) assert.equal(tally(data, {group_by: 'country', text}).total, yes.length, text);
+  assert.ok(japan.length > 0);
+  assert.equal(search(data, {country: 'Japan', text: 'outage'}).total, japan.length);
+  assert.equal(search(data, {text: 'Japan outage'}).total, yes.filter(d => filterRows([d], {text: 'japan'}).length).length);
+  assert.equal(search(data, {text: 'no outage'}).total, data.filter(d => d.outage === 'No').length);
+  assert.match(search(data, {text: 'outage'}).understoodAs.text, /outage: Yes/);
+  assert.equal(search(data, {text: 'zero-day'}).total, data.filter(d => d.vector === 'Vulnerability exploitation').length);
+  // a filter that is already set wins, and words the incidents do use stay a text search
+  assert.equal(search(data, {outage: 'No', text: 'outage'}).total, data.filter(d => d.outage === 'No').length);
+  assert.equal(search(data, {text: 'hospital'}).understoodAs, undefined);
+  const p = globalThis.CyberMonitor = page();
+  await action('set_map_view')({reset: true, country: 'Japan', text: 'outage'});
+  assert.deepEqual(p.calls[0].filters, {country: ['Japan'], outage: ['Yes']});
+  assert.equal(p.calls[0].search, '');
+  delete globalThis.CyberMonitor;
+});

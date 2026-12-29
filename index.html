@@ -39,7 +39,12 @@
   <p class="as-note">Your key is saved only in this browser until you remove it, and is sent only to the AI provider you choose. That provider also gets your messages and the incident data the assistant reads, and may charge you. Answers can be wrong, so check the source links.</p>
   </div>
 </section>
-<script>import(new URL('assistant/site.js', document.baseURI).href);</script>
+<script>
+  // Browsers may keep these files for ten minutes. Check for newer copies first, so a refresh never runs an old assistant.
+  Promise.all(['agent-manifest.json', 'cyber_monitor.network.json', 'assistant/site.js', 'assistant/site-actions.js', 'assistant/queries.js']
+    .map(f => fetch(new URL(f, document.baseURI), {cache: 'no-cache'}).catch(() => {})))
+    .then(() => import(new URL('assistant/site.js', document.baseURI).href));
+</script>
 <script type="module" src="/src/main.jsx"></script>
 </body>
 </html>
