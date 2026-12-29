@@ -26,7 +26,7 @@ const FILTERS = {
   to: text('Last date, YYYY-MM-DD.', 10),
   location_precision: text('How exact the location is; values from website_get_monitor_state.'),
   time_of_day: text('Night, Morning, Afternoon, Evening or Not reported.'),
-  check_status: text('Unverified (live) for new entries nobody has checked, or From the checked log.'),
+  check_status: text('Confirmed or Partly confirmed by the validator, Unverified (live) for new entries nobody has checked, or Curated log, not cross-checked for the older list.'),
   text: text('Words to find in the organisation, summary, place, threat actor, sector, impact or cause.'),
 };
 const LAYERS = {incidents: 'points', heatmap: 'heat', hexagons: 'hex', country_totals: 'choropleth', hot_spots: 'gistar', clusters: 'clusters', predicted_risk: 'risk'};

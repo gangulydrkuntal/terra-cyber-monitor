@@ -8,8 +8,10 @@ everything heavier is computed ahead of time by a Python pipeline. There is no s
 1. **Collect.** The collector agent (daily) adds newly reported incidents to the project's incident log.
    The live feed job (daily, 09:17 UTC) reads the CyberOutages RSS feed directly.
 2. **Check.** The validator agent (daily) cross-checks sources and records a verification status.
-3. **Sync.** Reviewed log updates come into `data/attacks.csv` through a pull request that the owner merges.
-   Run `python3 pipeline/summarise.py` on it first, so source wording is not committed.
+3. **Sync.** `python3 pipeline/sync_log.py tracker.xlsx --live live.json` copies the rows the validator marked
+   *Confirmed* or *Partly confirmed* into `data/attacks.csv`, in our own words. *Unverified*, *Single source* and
+   *Disputed* rows stay in the tracker. The change comes in through a pull request that the owner merges.
+   A checked row replaces the live feed's row for the same incident, by its link or through `data/same-incident.csv`.
 4. **Build.** `npm run data` runs the pipeline:
    - `pipeline/centroids.mjs`: country and US-state centres; copies the India point-of-view boundaries
      into `public/data/countries.json`.

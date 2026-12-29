@@ -23,8 +23,8 @@ the data and get a pulsing ring.
 secrets; never commits; actions pinned to commit SHAs; feed text is escaped before display and only
 http(s) links are kept.
 
-**Human in the loop.** None for live rows; they are replaced by reviewed rows when the log is next
-merged.
+**Human in the loop.** None for live rows; they are replaced by checked rows when the log is next
+merged. If the checked row has another link, the pair is listed in `data/same-incident.csv`.
 
 **Logs and monitoring.** Actions tab → *Build and deploy dashboard*. The site header shows the latest
 data date and when the page last checked for updates.

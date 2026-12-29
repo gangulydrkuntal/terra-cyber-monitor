@@ -33,7 +33,7 @@ unattended session that stops when done.
 - Has no access to this repository and cannot push code or data.
 
 **Human in the loop.** New rows reach the dashboard only when the owner merges an update of
-`data/attacks.csv`. The validator checks every *Unverified* row the next morning.
+`data/attacks.csv`, which holds only rows the validator has confirmed or partly confirmed.
 
 **Logs and monitoring.** Run log line per run; the run itself is a project thread that can be opened.
 The Agents at work pop-up shows the last run and the countdown to the next.

@@ -41,8 +41,8 @@ guardrails, human approval, logs, failure modes and change history.
 ## Data
 
 `data/attacks.csv` is the curated log, compiled from [CyberOutages](https://cyberoutages.com) incident
-records, the CSIS Significant Cyber Incidents list and CM-Alliance roundups. Each row links to the
-record it came from. Summaries are in our own words; see [DATA-SOURCES.md](DATA-SOURCES.md) for credits.
+records, the CSIS Significant Cyber Incidents list and CM-Alliance roundups, plus incidents the Collector found
+in news and official notices and the Validator confirmed. Each row links to the record it came from. Summaries are in our own words; see [DATA-SOURCES.md](DATA-SOURCES.md) for credits.
 
 - **Locations** are the victim organisation's site or head office, never the attacker's. Each incident
   shows its precision (street address, city, US state or country) and where the location came from.

@@ -13,6 +13,8 @@
 - The assistant's window can be resized, made bigger and minimised.
 - Fixed: 72 incidents taken from roundup pages were drawn in the wrong city (Seoul, Saint-Mandé or Columbus), because
   rows sharing one record link also shared one saved location. Each now has its own.
+- 366 incidents found by the Collector and marked Confirmed or Partly confirmed by the Validator are on the map, dated
+  3 to 29 December 2026. 122 of them were shown before as unchecked live entries and now appear once, as checked.
 
 ## 2026-12-28
 
