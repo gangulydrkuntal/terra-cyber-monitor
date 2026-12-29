@@ -47,6 +47,50 @@ async function start() {
   }
 }
 
+// Resize by dragging the left edge, the bottom edge or the corner between them, or with the arrow keys on an edge.
+// The size is remembered in this browser. On small screens the panel fills the width and CSS hides the edges.
+function sizing(section) {
+  const KEY = 'assistant-size', gap = 18, small = () => innerWidth <= 900;
+  const clamp = (v, low, high) => Math.round(Math.max(low, Math.min(v, Math.max(low, high))));
+  let size = {};
+  try { size = JSON.parse(localStorage.getItem(KEY)) || {}; } catch { /* storage may be blocked */ }
+  const apply = () => {
+    for (const [side, px] of [['w', size.w && clamp(size.w, 340, innerWidth - 2 * gap)], ['h', size.h && clamp(size.h, 320, innerHeight - 64 - gap)]]) {
+      if (px) section.style.setProperty(`--as-${side}`, `${px}px`); else section.style.removeProperty(`--as-${side}`);
+    }
+    section.classList.toggle('sized', !!size.h);
+  };
+  const set = (w, h) => {
+    if (w) size.w = clamp(w, 340, innerWidth - 2 * gap);
+    if (h) size.h = clamp(h, 320, innerHeight - 64 - gap);
+    apply();
+  };
+  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(size)); } catch { /* storage may be blocked */ } };
+  for (const edge of section.querySelectorAll('.as-size')) {
+    const wide = edge.dataset.size.includes('w'), high = edge.dataset.size.includes('h');
+    edge.addEventListener('pointerdown', e => {
+      if (small()) return;
+      e.preventDefault();
+      edge.setPointerCapture(e.pointerId);
+      const box = section.getBoundingClientRect(), x = e.clientX, y = e.clientY;
+      const move = m => set(wide && box.width + x - m.clientX, high && box.height + m.clientY - y);
+      const end = () => { edge.removeEventListener('pointermove', move); save(); };
+      edge.addEventListener('pointermove', move);
+      edge.addEventListener('lostpointercapture', end, {once: true});
+    });
+    edge.addEventListener('keydown', e => {
+      const step = {ArrowLeft: [24, 0], ArrowRight: [-24, 0], ArrowDown: [0, 24], ArrowUp: [0, -24]}[e.key];
+      if (!step || (step[0] && !wide) || (step[1] && !high)) return;
+      e.preventDefault();
+      const box = section.getBoundingClientRect();
+      set(step[0] && box.width + step[0], step[1] && box.height + step[1]);
+      save();
+    });
+  }
+  addEventListener('resize', apply);
+  apply();
+}
+
 function panel() {
   const section = document.querySelector('#assistant'), opener = document.querySelector('#assistant-open');
   const remember = v => { try { sessionStorage.setItem('assistant-open', v); } catch { /* storage may be blocked */ } };
@@ -56,8 +100,25 @@ function panel() {
     opener.setAttribute('aria-expanded', String(open));
     remember(open ? '1' : '0');
   };
+  const min = document.querySelector('#assistant-min'), max = document.querySelector('#assistant-max');
+  // Minimised, only the title bar stays; an answer in progress carries on.
+  const minimise = on => {
+    section.classList.toggle('min', on);
+    min.textContent = on ? '▢' : '–';
+    min.title = on ? 'Restore' : 'Minimise';
+    min.setAttribute('aria-label', on ? 'Restore the assistant' : 'Minimise the assistant');
+  };
+  min.addEventListener('click', () => minimise(!section.classList.contains('min')));
+  max.addEventListener('click', () => {
+    const on = section.classList.toggle('max');
+    minimise(false);
+    max.title = on ? 'Normal size' : 'Bigger';
+    max.setAttribute('aria-label', on ? 'Return the assistant to normal size' : 'Make the assistant bigger');
+    max.setAttribute('aria-pressed', String(on));
+  });
+  sizing(section);
   const close = () => { show(false); opener.focus(); };
-  opener.addEventListener('click', () => { show(true); section.focus(); });
+  opener.addEventListener('click', () => { minimise(false); show(true); section.focus(); });
   document.querySelector('#assistant-close').addEventListener('click', close);
   section.addEventListener('keydown', e => { if (e.key === 'Escape' && !document.querySelector('dialog[open]')) close(); });
   // saving a key reloads the page, so open the panel again if it was open in this tab

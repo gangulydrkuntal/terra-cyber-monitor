@@ -1,13 +1,14 @@
 .as-launch{position:fixed;right:190px;bottom:18px;z-index:40;padding:10px 16px;border-radius:24px;border:1px solid rgba(106,171,241,.6);background:#123a68;color:#fff;font:600 13px Inter,system-ui,sans-serif;cursor:pointer}
 .as-launch[hidden]{display:none}
 .as-launch:hover{background:#1a4d88}
-.as-panel{display:none;position:fixed;right:18px;top:64px;bottom:72px;width:min(460px,calc(100vw - 36px));z-index:45;flex-direction:column;gap:8px;overflow:auto;padding:14px 16px;background:#0b1424;border:1px solid rgba(255,255,255,.16);border-radius:14px;box-shadow:0 20px 60px rgba(0,0,0,.6);outline:none}
+.as-panel{display:none;position:fixed;right:18px;top:64px;bottom:72px;width:min(460px,calc(100vw - 36px));z-index:45;flex-direction:column;overflow:hidden;padding:12px 0 0;background:#0b1424;border:1px solid rgba(255,255,255,.16);border-radius:14px;box-shadow:0 20px 60px rgba(0,0,0,.6);outline:none}
 .as-panel.open{display:flex}
-.as-top{display:flex;justify-content:space-between;align-items:center}.as-top h2{margin:0;font-size:17px}
-.as-x{background:none;border:0;font-size:22px;line-height:1;padding:4px 8px;color:#e8edf5}
+.as-top{display:flex;align-items:center;gap:4px;padding:0 16px 8px}.as-top h2{margin:0 auto 0 0;font-size:17px}
+.as-x{min-width:34px;cursor:pointer;border-radius:8px;background:none;border:0;font-size:22px;line-height:1;padding:4px 8px;color:#e8edf5}
 .as-panel p{margin:0}.as-note,#assistant-status{color:#a5b0c2;font-size:12px}
 #agent-app{--ns-font:Inter,system-ui,sans-serif;--ns-bg:#0f1a2e;--ns-fg:#e8edf5;--ns-primary:#1f6fc4;--ns-accent:#1f6fc4;--ns-border:rgba(255,255,255,.16);--ns-panelbg:#0f1a2e;--ns-msgbg:#1a2740;--ns-muted:#a5b0c2;color:#e8edf5;display:flex;flex-direction:column;gap:8px}
-.as-panel>*,#agent-app>*{flex-shrink:0}
+.as-body{flex:1;min-height:0;display:flex;flex-direction:column;gap:8px;overflow:auto;padding:4px 16px 14px}
+.as-body>*,#agent-app>*{flex-shrink:0}
 #agent-app [data-ns-slot]{position:relative;min-height:0;height:auto}
 #agent-app.ns-composed-app [data-ns-slot="chat"]{height:max(340px,50vh)}
 #agent-app [data-ns-slot="chat"]>.ns-chat{background:var(--ns-bg);height:100%;min-height:0}
@@ -30,3 +31,24 @@
 .as-key-actions{display:flex;gap:6px}
 .as-key-actions button{padding:6px 10px;border-radius:8px;border:1px solid rgba(255,255,255,.25);background:transparent;color:#e8edf5;font-size:12px;cursor:pointer}
 .as-key-actions button[hidden]{display:none}
+.as-x:hover{background:rgba(255,255,255,.1)}
+/* Size: --as-w and --as-h are set by dragging an edge (site.js). The chat takes the extra height. */
+.as-panel{width:min(var(--as-w,460px),calc(100vw - 36px))}
+.as-panel.sized{bottom:auto;height:var(--as-h)}
+.as-panel.max{width:calc(100vw - 36px);bottom:18px;height:auto}
+#assistant.sized #agent-app.ns-composed-app [data-ns-slot="chat"]{height:max(240px,calc(var(--as-h) - 270px))}
+#assistant.max #agent-app.ns-composed-app [data-ns-slot="chat"]{height:max(240px,calc(100vh - 350px))}
+.as-panel.min{top:auto;bottom:72px;height:auto;width:min(340px,calc(100vw - 36px))}
+.as-panel.min>:not(.as-top){display:none}
+.as-size{position:absolute;z-index:4;touch-action:none}
+.as-size-w{left:0;top:0;width:7px;height:100%;cursor:ew-resize}
+.as-size-h{left:0;bottom:0;width:100%;height:7px;cursor:ns-resize}
+.as-size-c{left:0;bottom:0;width:18px;height:18px;cursor:nesw-resize;background:linear-gradient(225deg,transparent 58%,rgba(165,176,194,.6) 58% 64%,transparent 64% 74%,rgba(165,176,194,.6) 74% 80%,transparent 80%)}
+.as-size:hover,.as-size:focus-visible{background:rgba(106,171,241,.5);outline:none}
+.as-panel.max .as-size{display:none}
+@media (max-width:900px){
+  .as-size,#assistant-max{display:none}
+  .as-panel,.as-panel.sized,.as-panel.max{width:auto;height:auto;bottom:68px}
+  #assistant #agent-app.ns-composed-app [data-ns-slot="chat"]{height:max(340px,50vh)}
+  .as-panel.min{left:8px;right:8px;width:auto}
+}

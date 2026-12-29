@@ -1,7 +1,7 @@
 // The operations the assistant's agents can call on this page, as website_<name> tools.
 // agent-manifest.json loads this module. Every action is a read, or a change to the map view that
 // the visitor can undo with the page's own controls. Nothing here sends, stores or deletes anything.
-import {CAVEATS, GROUPS, checkFilters, countBy, options, predictions, search, tally} from './queries.js';
+import {CAVEATS, EXTRA_FIELDS, FIELDS, GROUPS, MEANINGS, checkFilters, countBy, headline, options, predictions, search, tally, understood} from './queries.js';
 
 const page = () => globalThis.CyberMonitor;
 // src/pageApi.js sets CyberMonitor once the data has loaded, which can be after the chat is ready.
@@ -17,23 +17,30 @@ const FILTERS = {
   sector: text('Sector, from website_get_monitor_state.'),
   attack_family: text('Ransomware, Data breach, Supply chain or Other attack.'),
   vector: text('Attack vector, from website_get_monitor_state.'),
+  incident_type: text('Such as Data breach or Cyberattack; values from website_get_monitor_state.'),
   severity: text('Major or Standard.'),
+  outage: text('Yes for incidents reported to have disrupted services, No, or Not stated. Use this for any question about outages, downtime or disruption, never the text filter.'),
+  threat_actor: text('Exact name of the group, such as a ransomware gang.'),
+  source_strength: text('Kind of source, from website_get_monitor_state.'),
   from: text('First date, YYYY-MM-DD.', 10),
   to: text('Last date, YYYY-MM-DD.', 10),
-  text: text('Words to find in the organisation, summary, place, threat actor or sector.'),
+  location_precision: text('How exact the location is; values from website_get_monitor_state.'),
+  time_of_day: text('Night, Morning, Afternoon, Evening or Not reported.'),
+  check_status: text('Unverified (live) for new entries nobody has checked, or From the checked log.'),
+  text: text('Words to find in the organisation, summary, place, threat actor, sector, impact or cause.'),
 };
 const LAYERS = {incidents: 'points', heatmap: 'heat', hexagons: 'hex', country_totals: 'choropleth', hot_spots: 'gistar', clusters: 'clusters', predicted_risk: 'risk'};
 const layerNames = keys => Object.keys(LAYERS).filter(n => keys.includes(LAYERS[n]));
 const object = (properties, required = []) => ({type: 'object', additionalProperties: false, required, properties});
 const weekday = iso => `${iso} (${new Date(iso + 'T00:00:00Z').toLocaleDateString('en-GB', {weekday: 'short', timeZone: 'UTC'})})`;
 const range = data => { const d = data.map(x => x.date).sort(); return {from: d[0], to: d[d.length - 1]}; };
-const viewNow = v => ({...v, layers: layerNames(v.layers)});
+const viewNow = v => ({...v, layers: layerNames(v.layers), headline: headline(page().shown())});
 
 function getState() {
-  const p = page(), data = p.data(), r = range(data), {country, us_state, ...values} = options(data);
+  const p = page(), data = p.data(), r = range(data), {country, us_state, threat_actor, ...values} = options(data);
   return {
     today: weekday(new Date().toISOString().slice(0, 10)), dataFrom: weekday(r.from), dataTo: weekday(r.to),
-    totalIncidents: data.length, countriesWithIncidents: country.length, view: viewNow(p.view()), filterValues: values, caveats: CAVEATS,
+    totalIncidents: data.length, countriesWithIncidents: country.length, view: viewNow(p.view()), filterMeanings: MEANINGS, filterValues: values, caveats: CAVEATS,
   };
 }
 
@@ -58,7 +65,7 @@ async function setMapView(a) {
   const f = c.args, filters = {};
   const last = f.to || (a.reset ? r.to : p.view().to), first = f.from || (a.reset ? r.from : p.view().from);
   if (first > last || first > r.to || last < r.from) return {ok: false, field: 'from', reason: `The page holds incidents from ${r.from} to ${r.to}. Choose dates in that range, with the start before the end.`};
-  for (const [arg, key] of [['country', 'country'], ['region', 'region'], ['sector', 'sectorGroup'], ['attack_family', 'family'], ['vector', 'vector'], ['severity', 'severity']]) if (f[arg]) filters[key] = [f[arg]];
+  for (const [arg, key] of Object.entries({country: 'country', ...FIELDS})) if (f[arg]) filters[key] = [f[arg]];
   const next = {reset: !!a.reset, filters, from: f.from && (f.from < r.from ? r.from : f.from), to: f.to && (f.to > r.to ? r.to : f.to), search: f.text, mode: a.view && (a.view === 'globe' ? 'globe' : 'map'), layers: a.layers && a.layers.map(l => LAYERS[l])};
   if (f.country) {
     const spots = data.filter(d => d.lon != null && d.country === f.country);
@@ -69,7 +76,7 @@ async function setMapView(a) {
       next.flyTo = [at.lon + (globalThis.innerWidth > 1100 ? 14 : 0), at.lat, 3.5];
     }
   }
-  return {ok: true, view: viewNow(await p.setView(next))};
+  return {ok: true, ...understood(c), view: viewNow(await p.setView(next))};
 }
 
 async function showIncident({id}) {
@@ -78,13 +85,14 @@ async function showIncident({id}) {
   return {ok: true, opened: {id: d.id, date: d.date, organisation: d.victim, place: d.place}, onMap: d.lon != null};
 }
 
-const {text: _omit, ...COUNT_FILTERS} = FILTERS;
-const {us_state: _state, ...VIEW_FILTERS} = FILTERS;
+// the page itself has no filter for US state, time of day or check status
+const VIEW_FILTERS = Object.fromEntries(Object.entries(FILTERS).filter(([name]) => name !== 'us_state' && !(name in EXTRA_FIELDS)));
+VIEW_FILTERS.text = text('Words for the page search box, which looks in the organisation, summary, place, threat actor and sector.');
 
 export const ACTIONS = [
   {
     name: 'get_monitor_state', effect: 'read', execute: getState, inputSchema: object({}),
-    description: "Read today's date, the dates the data covers, what the page shows now, the values each filter accepts, and the data's caveats. Call it first when a question uses a relative date, or a region, sector or vector name.",
+    description: "Read today's date, the dates the data covers, what the page shows now with the headline numbers above the map, the values each filter accepts, and the data's caveats. Call it first when a question uses a relative date, or a region, sector or vector name.",
   },
   {
     name: 'search_incidents', effect: 'read', execute: a => search(page().data(), a),
@@ -93,8 +101,8 @@ export const ACTIONS = [
   },
   {
     name: 'count_incidents', effect: 'read', execute: a => tally(page().data(), a),
-    inputSchema: object({group_by: {type: 'string', enum: GROUPS, description: 'What to count by.'}, ...COUNT_FILTERS, limit: {type: 'integer', minimum: 1, maximum: 40, description: 'How many groups, 12 if left out.'}}, ['group_by']),
-    description: 'Count reported incidents by country, sector, vector, month and so on, with optional filters. Use it for rankings, trends and comparisons. Does not change the page.',
+    inputSchema: object({group_by: {type: 'string', enum: GROUPS, description: 'What to count by.'}, ...FILTERS, limit: {type: 'integer', minimum: 1, maximum: 40, description: 'How many groups, 12 if left out.'}}, ['group_by']),
+    description: 'Count reported incidents by country, sector, vector, outage, month and so on, with optional filters. Use it for rankings, trends and comparisons. The headline part holds the same totals as the numbers above the map: incidents, major, caused outages and ransomware. Does not change the page.',
   },
   {
     name: 'set_map_view', effect: 'write', execute: setMapView,
