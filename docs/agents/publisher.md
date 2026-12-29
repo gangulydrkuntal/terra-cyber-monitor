@@ -30,10 +30,12 @@ tenth of the log.
 still change only through pull requests the owner merges. To stop publishing, delete the `tracker-data` branch
 and pause the agent; the next build then uses `main` alone.
 
-**Logs and monitoring.** One line per run in the run log; the branch's history shows each day's change.
+**Logs and monitoring.** One line per run in the run log, with the model, times, estimated cost and output
+tokens; the branch's history shows each day's change.
 
 **Failure modes.** If the files are refused, the build stops and the site keeps its last version. If the agent
 does not run, the site keeps the last published files.
 
 **Change history.**
 - 2026-12-29: created.
+- 2026-12-30: model, time and cost logged for each run.
