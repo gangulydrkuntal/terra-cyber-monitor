@@ -2,6 +2,8 @@
 
 ## 2026-12-29
 
+- Fixed: the page froze for several seconds while loading and after each filter change, because keeping stacked dots on
+  land became slow as incidents were added. Every dot is still in the same place.
 - "Ask the monitor" answers questions about outages. It can also filter by incident type, source strength and threat
   actor, and it sees the same headline numbers as the page.
 - It reads everyday words such as "hospitals", "UK" or "zero-day" as the data's own categories and says which one it used.

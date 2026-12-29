@@ -240,11 +240,17 @@ export function spread(incidents, world) {
   const bboxes = feats.map(f => geoBounds(f));
   const inBox = (b, x, y) => y >= b[0][1] && y <= b[1][1] && (b[0][0] <= b[1][0] ? x >= b[0][0] && x <= b[1][0] : x >= b[0][0] || x <= b[1][0]);
   const home = (x, y) => feats.find((f, i) => inBox(bboxes[i], x, y) && geoContains(f, [x, y]));
+  // geoContains checks every coastline point, so only ask it about the islands or parts whose box holds the point
+  const landTest = f => {
+    const parts = (f.geometry.type === 'Polygon' ? [f.geometry.coordinates] : f.geometry.coordinates)
+      .map(coordinates => ({type: 'Polygon', coordinates})).map(p => [geoBounds(p), p]);
+    return c => parts.some(([b, p]) => inBox(b, c[0], c[1]) && geoContains(p, c));
+  };
   const pos = new Map();
   for (const g of groups.values()) {
     const base = g[0].precision === 'city' ? 0.05 : g[0].precision === 'state' ? 0.18 : 0.3;
     const lon0 = g[0].lon, lat0 = g[0].lat, kx = 1 / Math.max(0.3, Math.cos(rad(lat0)));
-    const land = g.length > 1 ? home(lon0, lat0) : null;
+    const country = g.length > 1 ? home(lon0, lat0) : null, onLand = country && landTest(country);
     let j = 0;
     g.forEach((d, i) => {
       if (i === 0) { pos.set(d.id, [lon0, lat0]); return; }
@@ -253,7 +259,7 @@ export function spread(incidents, world) {
         j++;
         const a = j * 2.399963, r = base * Math.sqrt(j);
         const c = [lon0 + r * Math.cos(a) * kx, lat0 + r * Math.sin(a)];
-        if (!land || geoContains(land, c)) p = c;
+        if (!onLand || onLand(c)) p = c;
       }
       pos.set(d.id, p || [lon0, lat0]);
     });
