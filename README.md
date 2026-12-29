@@ -54,22 +54,6 @@ record it came from. Summaries are in our own words; see [DATA-SOURCES.md](DATA-
   disclosures dominate, and coverage grows sharply from November 2026, so the map partly shows where
   reporting happens. See [methods](docs/methods.md#caveats).
 
-## Run locally
-
-```bash
-npm install
-pip install -r requirements.txt
-npm run data      # geocoding, spatial and ML pipeline -> public/data/*.json
-npm run dev       # http://localhost:5173
-npm test          # checks the assistant's network and actions
-```
-
-## Deploy
-
-1. Settings → Pages → Source: **GitHub Actions** (a private repo needs GitHub Pro for Pages).
-2. Merge to `main`. `.github/workflows/deploy.yml` builds and deploys, then refreshes daily at 09:17 UTC. While Pages
-   is off it skips quietly.
-
 ## Security and contributing
 
 Changes reach `main` only through pull requests that the owner merges; nothing merges automatically.
