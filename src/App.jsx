@@ -1,6 +1,6 @@
 import {useEffect, useMemo, useState, useCallback, useRef} from 'react';
 import MapPanel, {FAMILY_COLORS, SECTOR_COLORS, family} from './MapPanel.jsx';
-import Chart, {barOption, axisStyle, INK} from './Chart.jsx';
+import Chart, {esc, barOption, axisStyle, INK} from './Chart.jsx';
 import {getisOrd, emerging, dbscan, hawkes, association, spread, monthsBetween} from './analysis.js';
 import usePageApi from './pageApi.js';
 
@@ -156,7 +156,7 @@ export default function App({data, model, world, lastLoaded, newIds}) {
   const assoc = useMemo(() => association(filtered, 'sectorGroup', 'vector', 10, 8), [filtered]);
   const assocOpt = useMemo(() => ({
     grid: {left: 8, right: 10, top: 8, bottom: 8, containLabel: true},
-    tooltip: {formatter: p => `${assoc.A[p.value[1]]} × ${assoc.B[p.value[0]]}<br/>Observed <b>${p.value[3]}</b>, expected ${p.value[4]}<br/>Adjusted residual ${p.value[2]} ${Math.abs(p.value[2]) > 1.96 ? '(significant, p<0.05)' : ''}`},
+    tooltip: {formatter: p => `${esc(assoc.A[p.value[1]])} × ${esc(assoc.B[p.value[0]])}<br/>Observed <b>${p.value[3]}</b>, expected ${p.value[4]}<br/>Adjusted residual ${p.value[2]} ${Math.abs(p.value[2]) > 1.96 ? '(significant, p<0.05)' : ''}`},
     xAxis: {type: 'category', data: assoc.B, ...axisStyle, axisLabel: {color: INK.muted, fontSize: 10, rotate: 35, width: 110, overflow: 'truncate'}},
     yAxis: {type: 'category', data: assoc.A, ...axisStyle, axisLabel: {color: INK.text, fontSize: 11}},
     visualMap: {min: -4, max: 4, dimension: 2, show: false, inRange: {color: ['#1757ac', '#519ced', '#383838', '#eb6263', '#b3261e']}},
@@ -169,7 +169,7 @@ export default function App({data, model, world, lastLoaded, newIds}) {
   const embedOpt = useMemo(() => ({
     grid: {left: 4, right: 4, top: 4, bottom: 4},
     xAxis: {show: false, scale: true}, yAxis: {show: false, scale: true},
-    tooltip: {formatter: p => `<b>${p.data[2]}</b><br/>${p.data[3]}`},
+    tooltip: {formatter: p => `<b>${esc(p.data[2])}</b><br/>${esc(p.data[3])}`},
     series: [{type: 'scatter', symbolSize: 6, data: filtered.filter(d => d.emb).map(d => [d.emb[0], d.emb[1], d.victim, topicName(topics[d.topic]), d.topic, d.id]),
       itemStyle: {color: p => topicSel == null ? '#338ced' : (p.data[4] === topicSel ? '#e76624' : 'rgba(140,150,170,0.25)'), borderColor: '#0b1324', borderWidth: 1}}],
   }), [filtered, topicSel, topics]);
