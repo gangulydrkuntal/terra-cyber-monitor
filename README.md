@@ -23,30 +23,6 @@ and checked.
 | Ask the monitor | an assistant that runs in your browser with your own AI key: ask about incidents, trends and the prediction, or have it set up the map |
 | Agents at work | a pop-up that replays how each incident was found, checked and mapped |
 
-## How it works
-
-```mermaid
-flowchart LR
-  subgraph Sources
-    N[News and regulators]
-    R[CyberOutages RSS]
-    C[CSIS / CM-Alliance lists]
-    P[Public registers]
-  end
-  N & R & C --> COL[Collector agent<br/>daily]
-  COL --> LOG[(Incident log<br/>data/attacks.csv)]
-  LOG --> VAL[Validator agent<br/>daily]
-  VAL --> LOG
-  P --> HQ[Head-office finder<br/>manual]
-  HQ --> GEO[(data/geocode-cache.csv)]
-  R --> LIVE[Live feed job<br/>daily]
-  LOG & GEO & LIVE --> PIPE[Pipeline<br/>geocoding, ML, patterns]
-  PIPE --> SITE[Dashboard on GitHub Pages]
-  GUARD[PR guard agent<br/>every pull request] -.protects.-> LOG
-  GUARD -.protects.-> PIPE
-```
-
-More detail: [architecture](docs/architecture.md) · [methods](docs/methods.md) · [data dictionary](docs/data-dictionary.md).
 
 ## Agents
 
