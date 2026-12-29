@@ -1,8 +1,9 @@
 // Read-only questions over the incident list and the prediction model, as plain functions.
 // They take the page's own data, touch no page state and never write.
 
-const FIELDS = {region: 'region', sector: 'sectorGroup', attack_family: 'family', vector: 'vector', severity: 'severity'};
-export const GROUPS = ['country', 'us_state', 'region', 'sector', 'attack_family', 'vector', 'severity', 'source_strength', 'threat_actor', 'month', 'week'];
+// argument name -> field on an incident. set_map_view uses the same names, so every filter works in both places.
+export const FIELDS = {region: 'region', sector: 'sectorGroup', attack_family: 'family', vector: 'vector', incident_type: 'type', severity: 'severity', outage: 'outage', threat_actor: 'actor', source_strength: 'strength'};
+export const GROUPS = ['country', 'us_state', 'region', 'sector', 'attack_family', 'vector', 'incident_type', 'severity', 'outage', 'source_strength', 'threat_actor', 'time_of_day', 'month', 'week'];
 
 const same = (a, b) => String(a || '').toLowerCase() === String(b || '').toLowerCase();
 const countries = d => d.country.split(', ');
@@ -16,6 +17,7 @@ function monday(date) {
 const KEYS = {
   country: countries, us_state: d => d.usState ? [d.usState] : [], region: d => [d.region], sector: d => [d.sectorGroup],
   attack_family: d => [d.family], vector: d => [d.vector], severity: d => [d.severity], source_strength: d => [d.strength],
+  incident_type: d => [d.type], outage: d => [d.outage], time_of_day: d => [d.timeOfDay || 'Not reported'],
   threat_actor: d => [d.actor], month: d => [d.date.slice(0, 7)], week: d => [monday(d.date)],
 };
 
@@ -29,7 +31,7 @@ export function countBy(rows, group) {
 /** Values the filters accept, so a wrong name gets a helpful refusal instead of an empty result. */
 export function options(data) {
   const list = g => countBy(data, g).map(x => x.value);
-  return {country: list('country'), us_state: list('us_state'), region: list('region'), sector: list('sector'), attack_family: list('attack_family'), vector: list('vector'), severity: list('severity')};
+  return {country: list('country'), us_state: list('us_state'), region: list('region'), sector: list('sector'), attack_family: list('attack_family'), vector: list('vector'), incident_type: list('incident_type'), severity: list('severity'), outage: list('outage'), threat_actor: list('threat_actor'), source_strength: list('source_strength')};
 }
 
 /** Check filter arguments. Returns {ok: true, args} with exact spellings, or {ok: false, reason, field}. */
@@ -66,12 +68,23 @@ export const brief = d => ({
   sources: [...new Set([d.record, ...d.sources].filter(u => /^https?:\/\//.test(u || '')))].slice(0, 3),
 });
 
+/** The same headline numbers the dashboard shows above the map. */
+export const headline = rows => ({
+  incidents: rows.length, countries: new Set(rows.flatMap(countries).filter(c => c !== 'Not stated' && !c.startsWith('Global'))).size,
+  major: rows.filter(d => d.severity === 'Major').length,
+  causedOutages: rows.filter(d => d.outage === 'Yes').length, ransomware: rows.filter(d => d.vector === 'Ransomware').length,
+});
+
+// An empty text search must not read as "none reported": the word may belong to a filter instead.
+const textNote = (data, a, rows) => a.text && !rows.length && filterRows(data, {...a, text: ''}).length
+  ? {note: `No incident uses the words "${a.text}", but the text search covers only the organisation, summary, place, threat actor and sector. This does not show that there were none. Try the outage, incident_type, vector or attack_family filter without text.`} : {};
+
 export function search(data, args) {
   const c = checkFilters(data, args);
   if (!c.ok) return c;
   const rows = filterRows(data, c.args).sort((a, b) => b.date.localeCompare(a.date));
   const limit = args.limit || 8;
-  return {ok: true, total: rows.length, shown: Math.min(limit, rows.length), order: 'newest first', incidents: rows.slice(0, limit).map(brief)};
+  return {ok: true, total: rows.length, shown: Math.min(limit, rows.length), order: 'newest first', ...textNote(data, c.args, rows), headline: headline(rows), incidents: rows.slice(0, limit).map(brief)};
 }
 
 export function tally(data, args) {
@@ -79,7 +92,7 @@ export function tally(data, args) {
   if (!c.ok) return c;
   const rows = filterRows(data, c.args), groups = countBy(rows, args.group_by);
   const timed = args.group_by === 'month' || args.group_by === 'week', limit = args.limit || 12;
-  return {ok: true, total: rows.length, groupedBy: args.group_by, groupCount: groups.length, groups: timed ? groups.slice(-Math.max(limit, 13)) : groups.slice(0, limit)};
+  return {ok: true, total: rows.length, headline: headline(rows), groupedBy: args.group_by, groupCount: groups.length, groups: timed ? groups.slice(-Math.max(limit, 13)) : groups.slice(0, limit)};
 }
 
 const pct = p => p > 0.99 ? 'over 99%' : p < 0.01 ? 'under 1%' : `${Math.round(p * 100)}%`;

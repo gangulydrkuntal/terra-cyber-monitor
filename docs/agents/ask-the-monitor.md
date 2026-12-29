@@ -19,6 +19,14 @@ after the tab closes.
 | `get_monitor_state`, `search_incidents`, `count_incidents`, `get_predictions`, `get_hot_spots` | Read only |
 | `set_map_view`, `show_incident` | Change this visitor's view; the page's own controls undo it |
 
+Filters cover the same fields as the page: place, sector, attack type and vector, severity, source strength, threat
+actor, and whether an incident was reported to have caused an outage. Counts come with the same headline numbers the
+page shows above the map.
+
+**The window.** Drag its left or bottom edge, or the corner between them, to resize it (arrow keys work on a focused
+edge). The title bar has minimise, bigger and close buttons. The size is remembered in the browser. On small screens
+the window fills the width and can be minimised.
+
 **Outputs.** Chat answers and a changed view in that visitor's browser. Nothing is stored on a server.
 
 **The visitor's AI key.** The site has no key of its own and pays for nothing. Without a key, the panel opens on the
@@ -44,3 +52,4 @@ files (`cyber_monitor.network.json`, `agent-mcp.json`, `.well-known/`, `bridge/`
 
 **Change history.**
 - 2026-12-28: created.
+- 2026-12-29: outage and other filters added, map counts always current, resizable window.

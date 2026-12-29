@@ -17,7 +17,7 @@ const network = await json('cyber_monitor.network.json');
 const page = () => {
   const calls = [];
   const view = {from: '2025-12-01', to: '2026-12-21', search: '', filters: {}, mode: 'map', layers: ['points', 'choropleth'], incidentsShown: data.length, openIncident: null};
-  return {calls, data: () => data, model: () => model, view: () => view, hotSpots: () => ({moran: {p: 0.001}, cells: []}),
+  return {calls, data: () => data, shown: () => data, model: () => model, view: () => view, hotSpots: () => ({moran: {p: 0.001}, cells: []}),
     setView: async n => { calls.push(n); return view; }, openIncident: async id => data.find(d => d.id === id) || null};
 };
 const action = n => ACTIONS.find(a => a.name === n).execute;
@@ -87,4 +87,30 @@ test('the map view gets exact filter names, clamped dates and a place to fly to'
 test('results stay under the runtime limit of 64 KB', () => {
   globalThis.CyberMonitor = page();
   for (const r of [action('get_monitor_state')(), search(data, {limit: 15}), tally(data, {group_by: 'country', limit: 40}), predictions(model, {limit: 20})]) assert.ok(JSON.stringify(r).length < 64000);
+});
+
+test('outage questions use the outage field, and match the number above the map', () => {
+  const yes = data.filter(d => d.outage === 'Yes');
+  const r = tally(data, {group_by: 'country', outage: 'yes', limit: 40});
+  assert.ok(yes.length > 0);
+  assert.equal(r.total, yes.length);
+  assert.equal(r.headline.causedOutages, yes.length);
+  assert.equal(tally(data, {group_by: 'outage'}).groups.find(g => g.value === 'Yes').incidents, yes.length);
+  assert.equal(search(data, {outage: 'Yes', limit: 3}).total, yes.length);
+});
+
+test('an empty text search says it proves nothing', () => {
+  const r = search(data, {text: 'zzzz no such words'});
+  assert.equal(r.total, 0);
+  assert.match(r.note, /does not show that there were none/);
+});
+
+test('the map takes the outage filter', async () => {
+  const p = page();
+  globalThis.CyberMonitor = p;
+  const r = await action('set_map_view')({reset: true, outage: 'Yes'});
+  assert.ok(r.ok);
+  assert.deepEqual(p.calls[0].filters, {outage: ['Yes']});
+  assert.equal(r.view.headline.incidents, data.length);
+  delete globalThis.CyberMonitor;
 });
