@@ -3,6 +3,9 @@ import * as echarts from 'echarts';
 
 export const INK = {text: '#e8edf5', muted: '#8d99ae', grid: 'rgba(255,255,255,0.07)', axis: 'rgba(255,255,255,0.18)'};
 
+/** Plain text for chart tooltips, as in the map tooltips. */
+export const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
+
 const base = {
   backgroundColor: 'transparent',
   textStyle: {color: INK.text, fontFamily: 'Inter, system-ui, sans-serif'},
@@ -39,7 +42,7 @@ export function barOption(entries, {color = '#338ced', selected, valueName = 'In
   const rows = [...entries].reverse();
   return {
     grid: {left: 8, right: 36, top: 4, bottom: 4, containLabel: true},
-    tooltip: {...base.tooltip, trigger: 'item', formatter: p => `${p.name}<br/><b>${fmt(p.value)}</b> ${valueName}`},
+    tooltip: {...base.tooltip, trigger: 'item', formatter: p => `${esc(p.name)}<br/><b>${fmt(p.value)}</b> ${valueName}`},
     xAxis: {type: 'value', ...axisStyle, axisLabel: {show: false}, splitLine: {show: false}},
     yAxis: {type: 'category', data: rows.map(r => r[0]), ...axisStyle, axisLine: {show: false},
       axisLabel: {color: INK.text, fontSize: 11, width: 150, overflow: 'truncate'}},
