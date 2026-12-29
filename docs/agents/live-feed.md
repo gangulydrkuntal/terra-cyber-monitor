@@ -2,7 +2,7 @@
 
 **Purpose.** Show new incidents from the CyberOutages feed on the site once a day, without changing the repository.
 
-**Trigger and schedule.** GitHub Action `deploy.yml`, daily at 09:17 UTC (after the collector and validator), plus every merge to `main`
+**Trigger and schedule.** GitHub Action `deploy.yml`, daily at 10:17 UTC (after the collector, validator and publisher), plus every merge to `main`
 and manual runs. Skips quietly while GitHub Pages is off.
 
 **Inputs.** `https://cyberoutages.com/feed.xml` and the incident pages it links to; the previously
@@ -23,8 +23,8 @@ the data and get a pulsing ring.
 secrets; never commits; actions pinned to commit SHAs; feed text is escaped before display and only
 http(s) links are kept.
 
-**Human in the loop.** None for live rows; they are replaced by reviewed rows when the log is next
-merged.
+**Human in the loop.** None for live rows; they are replaced by checked rows when the
+[publisher](publisher.md) next runs. If the checked row has another link, the pair is listed in `same-incident.csv`.
 
 **Logs and monitoring.** Actions tab → *Build and deploy dashboard*. The site header shows the latest
 data date and when the page last checked for updates.
@@ -36,3 +36,4 @@ build is skipped with a notice.
 - 2026-12-21: created (hourly); skip-while-Pages-off added.
 - 2026-12-22: switched to daily at 09:17 UTC, as asked by the owner.
 - 2026-12-23: summaries in our own words, also applied to live rows restored from the site.
+- 2026-12-29: moved to 10:17 UTC, after the publisher.

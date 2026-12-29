@@ -70,6 +70,7 @@ def find_count(headline):
         if before.endswith(("$", "€", "£", "¥", "-", ".")) or re.search(r"\b(version|v)$", before): continue
         if re.fullmatch(r"20[012]\d", m["n"]): continue   # a year
         unit = next(u for u, p in UNITS if re.fullmatch(p, m["unit"], re.I))
+        if unit in PEOPLE and re.match(r"\s+records\b", headline[m.end():], re.I): unit = "records"  # "customer and staff records"
         # "customers and staff": the figure covers both groups
         if unit in PEOPLE and re.match(r"(,| and) (?!\d)[\w-]+", headline[m.end():]) and re.match(r"(, [\w-]+)* and (" + GROUP + r")\b", headline[m.end():], re.I): unit = "people"
         q, n = _amount(m)

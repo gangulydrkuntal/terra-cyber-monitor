@@ -1,14 +1,14 @@
 name: Build and deploy dashboard
 
-# Runs on every merge to main and once a day at 09:17 UTC (after the daily collector and validator).
+# Runs on every merge to main and once a day at 10:17 UTC (after the daily collector, validator and publisher).
 # The daily run pulls new incidents from the
-# CyberOutages RSS feed and redeploys GitHub Pages. It never commits to the repository, so
-# main only changes through reviewed pull requests.
+# CyberOutages RSS feed, adds the checked incidents from the `tracker-data` branch and redeploys GitHub
+# Pages. It never commits to the repository, so main only changes through reviewed pull requests.
 on:
   push:
     branches: [main]
   schedule:
-    - cron: '17 9 * * *'
+    - cron: '17 10 * * *'
   workflow_dispatch:
 
 permissions:
@@ -56,6 +56,19 @@ jobs:
       - run: npm ci
       - id: pages
         uses: actions/configure-pages@983d7736d9b0ae728b81ab479565c72886d7745b # v5
+      # Only these three data files are read from the branch, and merge_tracker.py checks them. No code from
+      # that branch is ever run. A missing branch is fine; any other problem stops the build.
+      - name: Add newly checked incidents
+        run: |
+          rc=0; git ls-remote --exit-code --heads origin refs/heads/tracker-data > /dev/null || rc=$?
+          if [ "$rc" = 2 ]; then echo "No tracker-data branch yet"; exit 0; fi
+          [ "$rc" = 0 ] || exit "$rc"
+          git fetch --depth 1 origin refs/heads/tracker-data
+          mkdir -p data/tracker
+          for f in verified.csv same-incident.csv geocode-cache.csv; do
+            if git cat-file -e "FETCH_HEAD:$f" 2>/dev/null; then git show "FETCH_HEAD:$f" > "data/tracker/$f"; fi
+          done
+          python pipeline/merge_tracker.py data/tracker
       - name: Restore live incidents from the deployed site
         run: curl -sfL "${{ steps.pages.outputs.base_url }}/data/live.json" -o data/live.json || echo '[]' > data/live.json
       - name: Fetch new incidents from the RSS feed

@@ -15,7 +15,8 @@ if p.exists():
             log.append({"time": m.group(1), "agent": m.group(2).strip().capitalize(), "text": m.group(3)})
 live = ROOT / "data/live.json"
 if live.exists() and len(sys.argv) > 1 and sys.argv[1] == "--live-run":
-    n = len(json.loads(live.read_text()))
+    built = ROOT / "public/data/incidents.json"  # live rows still shown, without those a checked row has replaced
+    n = sum(i["live"] for i in json.loads(built.read_text())) if built.exists() else len(json.loads(live.read_text()))
     log.append({"time": datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M"), "agent": "Live feed job",
                 "text": f"read the RSS feed and redeployed; {n} live incidents on the site"})
 log.sort(key=lambda r: r["time"], reverse=True)

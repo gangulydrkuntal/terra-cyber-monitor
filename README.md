@@ -30,7 +30,8 @@ and checked.
 |---|---|---|---|
 | Collector | Finds newly reported attacks and adds them as *Unverified* | Daily 07:41 London | [collector](docs/agents/collector.md) |
 | Validator | Cross-checks sources and marks each incident Confirmed, Partly confirmed, Single source or Disputed | Daily 08:41 London | [validator](docs/agents/validator.md) |
-| Live feed job | Reads the CyberOutages RSS feed and redeploys the site with new incidents | Daily 09:17 UTC | [live-feed](docs/agents/live-feed.md) |
+| Publisher | Puts newly confirmed incidents on the map | Daily 09:23 London | [publisher](docs/agents/publisher.md) |
+| Live feed job | Reads the CyberOutages RSS feed and redeploys the site with new incidents | Daily 10:17 UTC | [live-feed](docs/agents/live-feed.md) |
 | Ask the monitor | Answers visitors' questions from the site's data and steers the map | When a visitor asks | [ask-the-monitor](docs/agents/ask-the-monitor.md) |
 | PR guard | Screens every pull request for secrets, prompt injection, risky workflow changes and suspicious accounts | Every pull request | [pr-guard](docs/agents/pr-guard.md) |
 | Head-office finder | Looks up victims' head-office addresses in public registers | By hand | [head-office-finder](docs/agents/head-office-finder.md) |
@@ -41,8 +42,8 @@ guardrails, human approval, logs, failure modes and change history.
 ## Data
 
 `data/attacks.csv` is the curated log, compiled from [CyberOutages](https://cyberoutages.com) incident
-records, the CSIS Significant Cyber Incidents list and CM-Alliance roundups. Each row links to the
-record it came from. Summaries are in our own words; see [DATA-SOURCES.md](DATA-SOURCES.md) for credits.
+records, the CSIS Significant Cyber Incidents list and CM-Alliance roundups, plus incidents the Collector found
+in news and official notices and the Validator confirmed. Each row links to the record it came from. Summaries are in our own words; see [DATA-SOURCES.md](DATA-SOURCES.md) for credits.
 
 - **Locations** are the victim organisation's site or head office, never the attacker's. Each incident
   shows its precision (street address, city, US state or country) and where the location came from.

@@ -3,12 +3,13 @@
 Inputs
   data/attacks.csv          curated 12-month log (columns as exported from the project sheet)
   data/live.json            optional: rows collected by the live RSS job (same keys as the CSV)
+  data/same-incident.csv    live rows that are already in the log under another record link
   pipeline/centroids.json   country / US state centroids (built by centroids.mjs)
 Outputs
   public/data/incidents.json  one record per incident, with coordinates and precision
   public/data/model.json      ML results: next-target predictions, backtest, topics, anomalies
 """
-import json, math, re, sys, hashlib
+import csv, json, math, re, sys, hashlib
 from collections import Counter, defaultdict
 from datetime import date, timedelta
 from pathlib import Path
@@ -181,6 +182,12 @@ def clean(v):
     return "" if v is None or (isinstance(v, float) and math.isnan(v)) else str(v)
 
 # ---------------------------------------------------------------- load
+def same_incident(p=ROOT / "data/same-incident.csv"):
+    """Record links of live rows that the log already covers under another link (reviewed by hand)."""
+    if not p.exists(): return {}
+    with open(p, newline="", encoding="utf-8") as f:
+        return {r["live record"]: r["log record"] for r in csv.DictReader(f)}
+
 def load():
     from summarise import own_words
     df = pd.read_csv(ROOT / "data/attacks.csv", dtype=str).fillna("")
@@ -189,6 +196,7 @@ def load():
     for r in rows: r["_live"] = False
     if live_p.exists():
         seen = {r["Record"] for r in rows}
+        seen |= {q for q, kept in same_incident().items() if kept in seen}
         for r in json.loads(live_p.read_text()):
             if r.get("Record") and r["Record"] not in seen:
                 r["_live"] = True; rows.append(r); seen.add(r["Record"])
@@ -196,7 +204,6 @@ def load():
 
 def load_geocache():
     """Reviewed locations from pipeline/geolocate.py (data/geocode-cache.csv); only status 'ok' is used."""
-    import csv
     p = ROOT / "data/geocode-cache.csv"
     if not p.exists(): return {}
     with open(p, newline="", encoding="utf-8") as f:

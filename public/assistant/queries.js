@@ -4,7 +4,7 @@
 // argument name -> field on an incident. The page has these filters too, so set_map_view takes them all.
 export const FIELDS = {region: 'region', sector: 'sectorGroup', attack_family: 'family', vector: 'vector', incident_type: 'type', severity: 'severity', outage: 'outage', threat_actor: 'actor', source_strength: 'strength', location_precision: 'precision'};
 // The page has no filter for these, so only search_incidents and count_incidents take them.
-export const EXTRA_FIELDS = {time_of_day: d => d.timeOfDay || 'Not reported', check_status: d => d.verification || 'From the checked log'};
+export const EXTRA_FIELDS = {time_of_day: d => d.timeOfDay || 'Not reported', check_status: d => d.verification || 'Curated log, not cross-checked'};
 // What each filter means, for the assistant. tests/assistant.test.mjs fails if a filter has no entry.
 export const MEANINGS = {
   country: "Country of the affected organisation, never the attacker's.", us_state: 'US state of the affected organisation.', region: 'World region.',
@@ -15,7 +15,7 @@ export const MEANINGS = {
   severity: 'Major or Standard.', outage: 'Whether services were reported disrupted. Use this for outages, downtime and disruption.',
   threat_actor: 'Named attacker group. Most incidents name none.', source_strength: 'What kinds of source back the incident.',
   location_precision: 'How exact the map position is: hq, city, state, country, multi or none.',
-  time_of_day: 'When it happened, if reported. Most incidents do not say.', check_status: 'Whether it is a new live-feed entry that nobody has checked yet.',
+  time_of_day: 'When it happened, if reported. Most incidents do not say.', check_status: 'Whether the validator cross-checked it, or it is a new live-feed entry that nobody has checked yet.',
   text: 'Words in the organisation, summary, place, group, sector, impact or cause. Use it for a name or for kinds of data such as passwords.',
 };
 
@@ -35,7 +35,7 @@ const WORDS = {
   region: {'Asia-Pacific': 'asia, asia pacific, apac, oceania', 'Middle East & Africa': 'middle east, africa, mea', 'Latin America': 'south america, latam', 'Europe': 'eu'},
   outage: {Yes: 'true, outage, disrupted, disruption, downtime', No: 'false'},
   severity: {Major: 'serious, severe, critical, high', Standard: 'minor, low'},
-  check_status: {'Unverified (live)': 'unverified, live, new, unchecked', 'From the checked log': 'log'},
+  check_status: {'Unverified (live)': 'unverified, live, new, unchecked', 'Confirmed': 'verified, validated', 'Partly confirmed': 'partly verified', 'Curated log, not cross-checked': 'log, curated log'},
   time_of_day: {'Night (00–06)': 'night, overnight', 'Morning (06–12)': 'morning', 'Afternoon (12–18)': 'afternoon', 'Evening (18–24)': 'evening'},
   location_precision: {hq: 'head office, headquarters', multi: 'multiple', none: 'unknown'},
 };

@@ -53,12 +53,12 @@ weighted counts; days since the pair's last incident; share of major incidents; 
 is the self-exciting ("near-repeat") idea used in crime forecasting and cyber-insurance models.
 
 **Models.** Gradient boosting, logistic regression and their average are trained on two-week snapshots
-and tested on the four most recent held-out windows against a baseline that ranks by recent activity
+and tested on the three most recent held-out windows against a baseline that ranks by recent activity
 only. The model with the best precision–recall AUC is used.
 
-**Latest backtest (21 Dec 2026).** Logistic regression: ROC AUC 0.82, PR AUC 0.32; baseline 0.71 and
-0.29. Only about 7% of pairs have an incident in any 30-day window. Among the top 25 picks, 53% were hit
-against 60% for the baseline, so the model's advantage is across the whole ranking rather than at the
+**Latest backtest (29 Dec 2026, live rows included).** Average of the two models: ROC AUC 0.80, PR AUC 0.33;
+baseline 0.71 and 0.33. Only about 9% of pairs have an incident in any 30-day window. Among the top 25 picks, 55%
+were hit against 69% for the baseline, so the model's advantage is across the whole ranking rather than at the
 very top.
 
 **How to read it.** Treat it as a watch list, not a forecast of specific attacks. A high score means

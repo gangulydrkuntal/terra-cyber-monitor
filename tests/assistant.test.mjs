@@ -66,7 +66,7 @@ test('predictions use the model file, find US states and report the baseline', (
   assert.ok(r.ok && r.rows.every(x => x.place === 'US · Texas'));
   const top = [...model.predictions.cells].sort((a, b) => b.prob - a.prob)[0];
   assert.equal(predictions(model, {limit: 1}).rows[0].place, top.place);
-  assert.equal(r.backtest.baselineTop25HitRate, '60%');
+  assert.equal(r.backtest.baselineTop25HitRate, `${Math.round(100 * model.predictions.backtest.models.find(m => m.name.startsWith('Baseline')).precisionAt25)}%`);
   assert.ok(!JSON.stringify(r).includes('100%'));
 });
 

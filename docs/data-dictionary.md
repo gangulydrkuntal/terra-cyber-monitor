@@ -25,6 +25,12 @@
 | Record | Link to the compiled record (e.g. CyberOutages page) |
 | Compiled by | Which list or agent added the row |
 | Summary by | `terra-cyber-monitor` once the row is in our own words; rows without it are converted when the site is built |
+| Verification | The validator's result: Confirmed or Partly confirmed. Empty for rows of the original log it has not reached |
+
+## `data/same-incident.csv` (live rows already in the log)
+
+`victim`, `live record` (link of the live feed row), `log record` (link of the same incident in the log). The live row is
+left off the site, so an incident reported under two links counts once. Pairs are added by hand.
 
 ## `data/geocode-cache.csv` (reviewed locations)
 
@@ -43,4 +49,5 @@ rejected; only ok is used), `note`.
 | `usState` | US state used for prediction |
 | `strength`, `nSources` | Source strength category and number of distinct source websites |
 | `topic` | Attack-pattern cluster |
+| `verification` | The validator's result, *Unverified (live)* for live rows, or empty |
 | `live` | Added by the daily live feed rather than the curated log |
