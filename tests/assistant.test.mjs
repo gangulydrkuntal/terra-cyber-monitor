@@ -5,7 +5,7 @@ import test from 'node:test';
 import {ActionRegistry} from '../public/runtime/actions.js';
 import {AgentNetwork} from '../public/runtime/kernel.js';
 import {ACTIONS, registerActions} from '../public/assistant/site-actions.js';
-import {countBy, filterRows, predictions, search, tally} from '../public/assistant/queries.js';
+import {EXTRA_FIELDS, FIELDS, MEANINGS, checkFilters, countBy, filterRows, options, predictions, search, tally} from '../public/assistant/queries.js';
 
 const json = async p => JSON.parse(await readFile(new URL(`../public/${p}`, import.meta.url), 'utf8'));
 const family = d => d.vector === 'Ransomware' ? 'Ransomware' : d.vector.startsWith('Supply chain') ? 'Supply chain' : d.type === 'Data breach' ? 'Data breach' : 'Other attack';
@@ -112,5 +112,48 @@ test('the map takes the outage filter', async () => {
   assert.ok(r.ok);
   assert.deepEqual(p.calls[0].filters, {outage: ['Yes']});
   assert.equal(r.view.headline.incidents, data.length);
+  delete globalThis.CyberMonitor;
+});
+
+test('every filter on the page and every data field is known to the assistant', async () => {
+  const app = await readFile(new URL('../src/App.jsx', import.meta.url), 'utf8');
+  const onPage = [...app.match(/\['type', 'Incident type'\][^\n]*/)[0].matchAll(/\['(\w+)', '/g)].map(m => m[1]);
+  assert.ok(onPage.length >= 6);
+  for (const f of onPage) assert.ok(Object.values(FIELDS).includes(f), `the page filter "${f}" is missing from FIELDS`);
+  for (const f of Object.keys(options(data))) assert.ok(MEANINGS[f], `no meaning for ${f}`);
+  // a new column must be added to a filter, the results, or this list of columns that need neither
+  const handled = new Set([...Object.values(FIELDS), 'country', 'usState', 'timeOfDay', 'verification', 'id', 'date', 'victim', 'place', 'what', 'impact', 'cause', 'sources', 'record', 'sector',
+    'nSources', 'start', 'location', 'lon', 'lat', 'locSource', 'locConfidence', 'typeRaw', 'compiledBy', 'live', 'topic', 'emb']);
+  for (const f of new Set(data.flatMap(Object.keys))) assert.ok(handled.has(f), `new data field "${f}" is not handled`);
+});
+
+test("everyday words are read as the data's own names, and the reply says so", () => {
+  const asks = [['country', 'UK', 'United Kingdom'], ['country', 'USA', 'United States'], ['country', 'us', 'United States'], ['country', 'south korea', 'South Korea'], ['sector', 'hospitals', 'Healthcare'], ['sector', 'banks', 'Finance & insurance'],
+    ['sector', 'universities', 'Education'], ['sector', 'airlines', 'Transport & logistics'], ['sector', 'power', 'Energy & utilities'], ['sector', 'police', 'Government & public'], ['vector', 'phishing', 'Phishing/social engineering'],
+    ['vector', 'zero-day', 'Vulnerability exploitation'], ['vector', 'stolen passwords', 'Stolen credentials'], ['attack_family', 'third party', 'Supply chain'], ['region', 'Asia', 'Asia-Pacific'], ['outage', 'disruption', 'Yes'],
+    ['severity', 'critical', 'Major'], ['time_of_day', 'overnight', 'Night (00–06)'], ['location_precision', 'headquarters', 'hq']];
+  for (const [field, word, value] of asks) {
+    const r = tally(data, {group_by: 'country', [field]: word});
+    assert.equal(r.ok, true, `${field} "${word}": ${r.reason}`);
+    assert.equal(r.total, filterRows(data, {[field]: value}).length, `${field} "${word}"`);
+    assert.ok(r.total > 0);
+    if (word.toLowerCase() !== value.toLowerCase()) assert.equal(r.understoodAs[field], value);
+  }
+  // reports rarely label an incident "Ransomware", so the type alone would badly undercount
+  const r = search(data, {incident_type: 'ransomware'});
+  assert.equal(r.total, data.filter(d => d.vector === 'Ransomware').length);
+  assert.ok(r.understoodAs);
+  assert.equal(checkFilters(data, {sector: 'space tourism'}).ok, false);
+});
+
+test('details no filter covers are found by their words', () => {
+  assert.equal(search(data, {text: 'password'}).total, data.filter(d => JSON.stringify([d.victim, d.what, d.place, d.actor, d.sector, d.sectorGroup, d.impact, d.cause]).toLowerCase().includes('password')).length);
+  assert.ok(search(data, {text: 'hospitals'}).total > 0);
+});
+
+test('the map takes the location precision filter and everyday words', async () => {
+  const p = globalThis.CyberMonitor = page(), r = await action('set_map_view')({location_precision: 'city', sector: 'hospitals'});
+  assert.equal(r.ok, true);
+  assert.deepEqual(p.calls[0].filters, {precision: ['city'], sectorGroup: ['Healthcare']});
   delete globalThis.CyberMonitor;
 });

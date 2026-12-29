@@ -1,7 +1,7 @@
 // The operations the assistant's agents can call on this page, as website_<name> tools.
 // agent-manifest.json loads this module. Every action is a read, or a change to the map view that
 // the visitor can undo with the page's own controls. Nothing here sends, stores or deletes anything.
-import {CAVEATS, FIELDS, GROUPS, checkFilters, countBy, headline, options, predictions, search, tally} from './queries.js';
+import {CAVEATS, EXTRA_FIELDS, FIELDS, GROUPS, MEANINGS, checkFilters, countBy, headline, options, predictions, search, tally, understood} from './queries.js';
 
 const page = () => globalThis.CyberMonitor;
 // src/pageApi.js sets CyberMonitor once the data has loaded, which can be after the chat is ready.
@@ -24,7 +24,10 @@ const FILTERS = {
   source_strength: text('Kind of source, from website_get_monitor_state.'),
   from: text('First date, YYYY-MM-DD.', 10),
   to: text('Last date, YYYY-MM-DD.', 10),
-  text: text('Words to find in the organisation, summary, place, threat actor or sector.'),
+  location_precision: text('How exact the location is; values from website_get_monitor_state.'),
+  time_of_day: text('Night, Morning, Afternoon, Evening or Not reported.'),
+  check_status: text('Unverified (live) for new entries nobody has checked, or From the checked log.'),
+  text: text('Words to find in the organisation, summary, place, threat actor, sector, impact or cause.'),
 };
 const LAYERS = {incidents: 'points', heatmap: 'heat', hexagons: 'hex', country_totals: 'choropleth', hot_spots: 'gistar', clusters: 'clusters', predicted_risk: 'risk'};
 const layerNames = keys => Object.keys(LAYERS).filter(n => keys.includes(LAYERS[n]));
@@ -37,7 +40,7 @@ function getState() {
   const p = page(), data = p.data(), r = range(data), {country, us_state, threat_actor, ...values} = options(data);
   return {
     today: weekday(new Date().toISOString().slice(0, 10)), dataFrom: weekday(r.from), dataTo: weekday(r.to),
-    totalIncidents: data.length, countriesWithIncidents: country.length, view: viewNow(p.view()), filterValues: values, caveats: CAVEATS,
+    totalIncidents: data.length, countriesWithIncidents: country.length, view: viewNow(p.view()), filterMeanings: MEANINGS, filterValues: values, caveats: CAVEATS,
   };
 }
 
@@ -73,7 +76,7 @@ async function setMapView(a) {
       next.flyTo = [at.lon + (globalThis.innerWidth > 1100 ? 14 : 0), at.lat, 3.5];
     }
   }
-  return {ok: true, view: viewNow(await p.setView(next))};
+  return {ok: true, ...understood(c), view: viewNow(await p.setView(next))};
 }
 
 async function showIncident({id}) {
@@ -82,8 +85,9 @@ async function showIncident({id}) {
   return {ok: true, opened: {id: d.id, date: d.date, organisation: d.victim, place: d.place}, onMap: d.lon != null};
 }
 
-const {text: _omit, ...COUNT_FILTERS} = FILTERS;
-const {us_state: _state, ...VIEW_FILTERS} = FILTERS;
+// the page itself has no filter for US state, time of day or check status
+const VIEW_FILTERS = Object.fromEntries(Object.entries(FILTERS).filter(([name]) => name !== 'us_state' && !(name in EXTRA_FIELDS)));
+VIEW_FILTERS.text = text('Words for the page search box, which looks in the organisation, summary, place, threat actor and sector.');
 
 export const ACTIONS = [
   {
@@ -97,7 +101,7 @@ export const ACTIONS = [
   },
   {
     name: 'count_incidents', effect: 'read', execute: a => tally(page().data(), a),
-    inputSchema: object({group_by: {type: 'string', enum: GROUPS, description: 'What to count by.'}, ...COUNT_FILTERS, limit: {type: 'integer', minimum: 1, maximum: 40, description: 'How many groups, 12 if left out.'}}, ['group_by']),
+    inputSchema: object({group_by: {type: 'string', enum: GROUPS, description: 'What to count by.'}, ...FILTERS, limit: {type: 'integer', minimum: 1, maximum: 40, description: 'How many groups, 12 if left out.'}}, ['group_by']),
     description: 'Count reported incidents by country, sector, vector, outage, month and so on, with optional filters. Use it for rankings, trends and comparisons. The headline part holds the same totals as the numbers above the map: incidents, major, caused outages and ransomware. Does not change the page.',
   },
   {

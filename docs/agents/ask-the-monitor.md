@@ -20,7 +20,10 @@ after the tab closes.
 | `set_map_view`, `show_incident` | Change this visitor's view; the page's own controls undo it |
 
 Filters cover the same fields as the page: place, sector, attack type and vector, severity, source strength, threat
-actor, and whether an incident was reported to have caused an outage. Counts come with the same headline numbers the
+actor, location precision, and whether an incident was reported to have caused an outage. Searches and counts can also
+use US state, time of day and check status. Everyday words ("hospitals", "UK", "zero-day") are matched to the data's own names by the
+list `WORDS` in `public/assistant/queries.js`; add a word there when visitors use one that is missing. `npm test` fails if
+a page filter or data field is not covered. Counts come with the same headline numbers the
 page shows above the map.
 
 **The window.** Drag its left or bottom edge, or the corner between them, to resize it (arrow keys work on a focused
@@ -52,4 +55,4 @@ files (`cyber_monitor.network.json`, `agent-mcp.json`, `.well-known/`, `bridge/`
 
 **Change history.**
 - 2026-12-28: created.
-- 2026-12-29: outage and other filters added, map counts always current, resizable window.
+- 2026-12-29: outage and other filters added, everyday words understood, map counts always current, resizable window.
