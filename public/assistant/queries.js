@@ -83,9 +83,34 @@ export function options(data) {
   return {country: list('country'), us_state: list('us_state'), region: list('region'), sector: list('sector'), attack_family: list('attack_family'), vector: list('vector'), incident_type: list('incident_type'), severity: list('severity'), outage: list('outage'), threat_actor: list('threat_actor'), source_strength: list('source_strength'), location_precision: list('location_precision'), time_of_day: list('time_of_day'), check_status: list('check_status')};
 }
 
+// AI models often put a category into the text search, such as text "outage". The incidents do not use that word,
+// so it would find nothing. Move such words to the filter that holds the fact and search only for what is left.
+const OUTAGE = /\b(outages?|disrupt\w*|downtime|offline)\b/;
+const FILLER = /\b(outages?|disrupt\w*|downtime|offline|caus\w*|services?|related|reported|incidents?|events?|data|an?|the|with|of|to|that|and|or|no|not|without)\b/g;
+function moveText(data, clean, understoodAs) {
+  let asked = plain(clean.text);
+  if (OUTAGE.test(asked)) {
+    if (clean.outage == null) clean.outage = /\b(no|not|without)\b/.test(asked) ? 'No' : 'Yes';
+    asked = asked.replace(FILLER, ' ').replace(/[^\p{L}\p{N}.&' -]/gu, ' ').replace(/(^|\s)[-.&'\s]+(?=\s|$)/g, ' ').replace(/\s+/g, ' ').trim();
+    clean.text = asked;
+    understoodAs.text = `outage: ${clean.outage}${asked ? `, and the words "${asked}"` : ''}`;
+  }
+  if (!asked || filterRows(data, {text: asked}).length) return;
+  const opts = options(data);
+  for (const field of ['country', 'vector', 'attack_family', 'sector', 'region', 'severity', 'incident_type']) {
+    const value = resolve(field, asked, opts[field]);
+    if (!value || (clean[field] != null && resolve(field, clean[field], opts[field]) !== value)) continue;
+    clean[field] = value;
+    clean.text = '';
+    understoodAs.text = [clean.outage && understoodAs.text ? `outage: ${clean.outage}` : '', `${field}: ${value}`].filter(Boolean).join(', ');
+    return;
+  }
+}
+
 /** Check filter arguments. Returns {ok: true, args} with exact spellings, or {ok: false, reason, field}. */
 export function checkFilters(data, args) {
   const opts = options(data), clean = {...args}, understoodAs = {};
+  if (args.text) moveText(data, clean, understoodAs);
   // the reports label few of these by type, so the type filter alone would badly undercount them
   if (['ransomware', 'ddos'].includes(plain(args.incident_type)) && !args.vector) {
     clean.vector = plain(args.incident_type) === 'ddos' ? 'DDoS' : 'Ransomware';

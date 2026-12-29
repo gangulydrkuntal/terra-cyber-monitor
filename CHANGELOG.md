@@ -6,6 +6,9 @@
   actor, and it sees the same headline numbers as the page.
 - It reads everyday words such as "hospitals", "UK" or "zero-day" as the data's own categories and says which one it used.
   Location precision, time of day and check status are filters too.
+- A word search for "outage" uses the outage field, so it no longer answers 0. Other category words do the same when no
+  incident contains them.
+- Refreshing the page always loads the newest assistant; browsers could keep an old one for ten minutes.
 - Counts it gives after changing the map are always for the new view; on slow devices they could be for the old one.
 - The assistant's window can be resized, made bigger and minimised.
 

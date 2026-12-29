@@ -55,4 +55,5 @@ files (`cyber_monitor.network.json`, `agent-mcp.json`, `.well-known/`, `bridge/`
 
 **Change history.**
 - 2026-12-28: created.
+- 2026-12-29: category words in a text search moved to their filter, newest files loaded on refresh.
 - 2026-12-29: outage and other filters added, everyday words understood, map counts always current, resizable window.
