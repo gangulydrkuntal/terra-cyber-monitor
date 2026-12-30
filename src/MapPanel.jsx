@@ -39,6 +39,8 @@ const HEX = [[95, 25, 70], [160, 20, 60], [215, 45, 40], [245, 110, 45], [253, 1
 const SEQ = [[22, 44, 82], [20, 62, 120], [23, 87, 172], [35, 112, 205], [51, 140, 237]];
 
 const INITIAL = {longitude: 20, latitude: 28, zoom: 1.35, pitch: 0, bearing: 0};
+// deck.gl ignores a click that takes over 250 ms. When a device draws slowly even a quick tap takes longer, so allow more time.
+const EVENTS = {click: {time: 700}};
 
 export default function MapPanel({world, incidents, positions, layers, mode, gi, clusters, risk, riskSource, selected, onSelect, recentIds, choropleth, flyTo, groupBy = 'family'}) {
   const [view, setView] = useState(INITIAL);
@@ -95,6 +97,11 @@ export default function MapPanel({world, incidents, positions, layers, mode, gi,
     getFillColor: r => [235, 70 + (1 - r.prob) * 150, 70, 220], updateTriggers: {getElevation: [riskSource, globe]},
   }));
   if (layers.points) {
+    // invisible disc under each blinking ring, so a click anywhere on the ring opens its incident, not only on the small dot
+    L.push(new ScatterplotLayer({
+      id: 'ring-hit', data: recent, getPosition: pos, radiusUnits: 'pixels', getRadius: 18, getFillColor: [0, 0, 0, 1], pickable: true,
+      updateTriggers: {getPosition: positions},
+    }));
     L.push(new ScatterplotLayer({
       id: 'points', data: geo, pickable: true, stroked: true, radiusUnits: 'pixels',
       getPosition: pos, getRadius: d => d.severity === 'Major' ? 6 : 3.6, radiusMinPixels: 2.5,
@@ -114,10 +121,23 @@ export default function MapPanel({world, incidents, positions, layers, mode, gi,
 
   // Incident text comes from outside feeds: escape it before it goes into tooltip HTML.
   const e = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
-  const tooltip = ({object, layer}) => {
+  // Incident under the pointer, or null. Rings overlap in busy places, so on a ring take the one whose dot is nearest.
+  const incidentAt = ({object, layer, viewport, x, y}) => {
+    if (!object || layer?.id === 'points') return object || null;
+    if (layer?.id !== 'ring-hit') return null;
+    if (globe || !viewport) return object;
+    let best = object, min = Infinity;
+    for (const d of recent) {
+      const [px, py] = viewport.project(pos(d)), dist = Math.hypot(px - x, py - y);
+      if (dist < min) { min = dist; best = d; }
+    }
+    return best;
+  };
+  const tooltip = info => {
+    const {layer} = info, object = layer?.id === 'ring-hit' ? incidentAt(info) : info.object;
     if (!object || !layer) return null;
     const box = html => ({html, style: {background: 'rgba(10,16,30,0.96)', color: '#e8edf5', border: '1px solid rgba(255,255,255,.12)', borderRadius: '8px', fontSize: '12px', padding: '8px 10px', maxWidth: '320px'}});
-    if (layer.id === 'points') return box(`<b>${e(object.victim)}</b><br/>${e(object.date)} · ${e(object.place)}<br/><span style="color:#8d99ae">${e(object.sectorGroup)} · ${e(object.vector)}<br/>${e(object.strength || '')}</span><br/>${e(object.what.slice(0, 140))}`);
+    if (layer.id === 'points' || layer.id === 'ring-hit') return box(`<b>${e(object.victim)}</b><br/>${e(object.date)} · ${e(object.place)}<br/><span style="color:#8d99ae">${e(object.sectorGroup)} · ${e(object.vector)}<br/>${e(object.strength || '')}</span><br/>${e(object.what.slice(0, 140))}`);
     if (layer.id === 'hex') return box(`<b>${object.count ?? object.points?.length}</b> incidents in this hexagon`);
     if (layer.id === 'gistar') return box(`<b>${object.cls > 0 ? 'Hot' : 'Cold'} spot</b> (${object.conf}% confidence, FDR-corrected)<br/>Gi* z = ${object.z.toFixed(2)} · ${object.n} incidents in cell${object.label ? `<br/>Trend: <b>${e(object.label)}</b>` : ''}`);
     if (layer.id === 'clusters') return box(`<b>Cluster C${object.id + 1}</b>: ${object.n} incidents<br/>${e(object.sectors.map(s => s[0] + ' ' + s[1]).join(', '))}`);
@@ -139,7 +159,7 @@ export default function MapPanel({world, incidents, positions, layers, mode, gi,
   };
   return (
     <DeckGL views={views} viewState={view} onViewStateChange={e => setView(e.viewState)} controller={{dragRotate: !globe, inertia: true}}
-      layers={L} getTooltip={tooltip} onClick={({object, layer}) => { if (layer && layer.id === 'points') onSelect(object); }}
+      layers={L} getTooltip={tooltip} eventRecognizerOptions={EVENTS} onClick={(info, ev) => { if (!ev?.srcEvent?.target?.closest?.('.mapzoom')) onSelect(incidentAt(info)); }}
       parameters={{clearColor: [5, 9, 18, 1]}}>
       <MapZoomControls onIn={() => zoomBy(1)} onOut={() => zoomBy(-1)} onFull={fullExtent} />
     </DeckGL>

@@ -9,8 +9,9 @@ site's daily build at 10:17 UTC.
 
 **Steps.**
 1. `pipeline/sync_log.py --out data/tracker` picks the rows the validator marked *Confirmed* or *Partly
-   confirmed* that differ from the log on `main`, and rewrites them in our own words. A row that lost its
-   status is listed as *Withdrawn*.
+   confirmed* that differ from the log on `main`, with the validator's corrections, and rewrites them in our
+   own words. A collector row that lost its status is listed as *Withdrawn*; a row of the original log stays
+   as it is until it is *Confirmed* or *Partly confirmed*.
 2. Judge the likely duplicates of live incidents that the script prints, and check where new incidents are drawn.
 3. Merge the files into a scratch copy, build the data and run `npm test`.
 4. Push the files to the `tracker-data` branch.
@@ -30,10 +31,14 @@ tenth of the log.
 still change only through pull requests the owner merges. To stop publishing, delete the `tracker-data` branch
 and pause the agent; the next build then uses `main` alone.
 
-**Logs and monitoring.** One line per run in the run log; the branch's history shows each day's change.
+**Logs and monitoring.** One line per run in the run log, with the model and times. The agent also saves the
+estimated cost and output tokens of every finished run to a table, because a run cannot read its own. The
+branch's history shows each day's change.
 
 **Failure modes.** If the files are refused, the build stops and the site keeps its last version. If the agent
 does not run, the site keeps the last published files.
 
 **Change history.**
 - 2026-12-29: created.
+- 2026-12-30: model, time and cost logged for each run.
+- 2026-12-30: corrections to rows of the original log are published too, not only their status.

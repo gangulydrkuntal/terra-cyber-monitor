@@ -8,8 +8,9 @@ main, and pipeline/merge_tracker.py adds them when the site is built.
 
 Only rows the validator marked Confirmed or Partly confirmed are copied. Unverified, Single source,
 Disputed and unmarked rows stay in the sheet, and a copied row that later loses its status is taken out
-again. Rows of the original log only take the validator's status and a corrected report date. Text is
-rewritten by summarise.own_words() before it is saved, and the validator's notes are not copied.
+again. A row of the original log that the validator has checked takes its corrections from the sheet too; with
+any other status it stays as it is on main, like the rows not checked yet. Text is rewritten by
+summarise.own_words() before it is saved, and the validator's notes are not copied.
 
 The live feed may already show the same incident. With the same record link the checked row replaces the
 live one when the site is built. With another link the pair has to be listed in data/same-incident.csv;
@@ -79,6 +80,25 @@ def likely_pairs(added, live, listed):
             if near >= 0.65 or set(q["Primary sources"].split(" | ")) & set(r["Primary sources"].split(" | ")):
                 yield q, r
 
+def update(log, sheet, cols):
+    """The log with the validator's results added, and how many rows were handled in which way."""
+    at = {key(r): i for i, r in enumerate(log)}
+    log, done, new, gone = list(log), Counter(), [], set()
+    for s in sheet:
+        ok, i, original = s[STATUS] in PUBLISH, at.get(key(s)), not s["Added by"]
+        if original and (i is None or not s[STATUS]): continue
+        if s["Victim"] in PART_OF_OTHER: done["part of another row"] += 1; continue
+        if not ok:
+            if original: print("left as it is:", s["Victim"], s[STATUS])
+            elif i is not None: gone.add(i); print("taken out:", s["Victim"], s[STATUS])
+            done["left in the sheet: " + (s[STATUS] or "unmarked")] += 1
+            continue
+        row = {c: v for c, v in own_words(with_count(s)).items() if c in cols}
+        if i is None: new.append(row); done["added"] += 1
+        else: log[i] = row; done["original log, checked" if original else "refreshed"] += 1
+    log = sorted([r for i, r in enumerate(log) if i not in gone] + new, key=lambda r: r["Reported date"], reverse=True)
+    return [{c: r.get(c, "") for c in cols} for r in log], done
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("sheet")
@@ -89,23 +109,7 @@ def main():
         rd = csv.DictReader(f); cols = list(rd.fieldnames); log = list(rd)
     if STATUS not in cols: cols.append(STATUS)
     before = {key(r): dict(r) for r in log}
-    at = {key(r): i for i, r in enumerate(log)}
-    done, new, gone = Counter(), [], set()
-    for s in read_sheet(a.sheet):
-        ok, i = s[STATUS] in PUBLISH, at.get(key(s))
-        if not s["Added by"]:                      # original log
-            if i is not None and s[STATUS]: log[i][STATUS] = s[STATUS]; log[i]["Reported date"] = s["Reported date"]; done["status only"] += 1
-            continue
-        if s["Victim"] in PART_OF_OTHER: done["part of another row"] += 1; continue
-        if not ok:
-            if i is not None: gone.add(i); print("taken out:", s["Victim"], s[STATUS])
-            done["left in the sheet: " + (s[STATUS] or "unmarked")] += 1
-            continue
-        row = {c: v for c, v in own_words(with_count(s)).items() if c in cols}
-        if i is None: new.append(row); done["added"] += 1
-        else: log[i] = row; done["refreshed"] += 1
-    log = sorted([r for i, r in enumerate(log) if i not in gone] + new, key=lambda r: r["Reported date"], reverse=True)
-    log = [{c: r.get(c, "") for c in cols} for r in log]
+    log, done = update(log, read_sheet(a.sheet), cols)
     pairs = same_incident()
     if a.out:
         now = {key(r) for r in log}

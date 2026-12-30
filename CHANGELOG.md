@@ -4,6 +4,10 @@
 
 - The live site counts visits through the public download count of a small GitHub release file, once a day per browser
   and without cookies. README says how it works and how to opt out.
+- Fixed: the incident window on the map stayed open. It now closes with a click or tap anywhere outside it, with Escape,
+  or with its × button, which was hidden behind the Layers button on phones. Dragging or zooming keeps it open.
+- The whole blinking ring opens its incident, not only the small dot in the middle.
+- Clicks on the map are no longer lost on devices that draw slowly.
 
 ## 2026-12-29
 
