@@ -35,7 +35,9 @@ unattended session that stops when done.
 **Human in the loop.** None here. New rows stay off the dashboard until the validator has checked them; the
 [publisher](publisher.md) then adds them.
 
-**Logs and monitoring.** Run log line per run; the run itself is a project thread that can be opened.
+**Logs and monitoring.** Run log line per run, with the model, start and log time since 2026-12-30.
+The publisher saves each finished run's estimated cost and output tokens to a table. The run itself is a
+project thread that can be opened.
 The Agents at work pop-up shows the last run and the countdown to the next.
 
 **Failure modes.** Some news sites block automated fetching, so the agent relies on web search, whose
@@ -44,3 +46,4 @@ the run continues. If nothing is new it adds no rows and logs "added 0".
 
 **Change history.**
 - 2026-12-21: created (hourly, 2-hour window); switched to daily with a 72-hour window.
+- 2026-12-30: model, time and cost logged for each run.
