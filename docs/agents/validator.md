@@ -43,7 +43,8 @@ corrections, are published by the [publisher](publisher.md) without a further re
 
 **Logs and monitoring.** One run-log line per run with counts by status, corrections and disputed
 victims, e.g. `2026-12-21 19:25 validator: checked 3 (Confirmed 3 …); corrections: Aisuru DDoS date`.
-Since 2026-12-30 the line also gives the model, start and log time, estimated cost and output tokens.
+Since 2026-12-30 the line also gives the model, start and log time. The publisher saves each finished run's
+estimated cost and output tokens to a table.
 
 **Failure modes.** Paywalled or blocked sources can leave a true incident at *Single source*. Fifty rows
 a day means the 1,100-row backlog takes several weeks to clear.
