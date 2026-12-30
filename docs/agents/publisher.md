@@ -9,8 +9,9 @@ site's daily build at 10:17 UTC.
 
 **Steps.**
 1. `pipeline/sync_log.py --out data/tracker` picks the rows the validator marked *Confirmed* or *Partly
-   confirmed* that differ from the log on `main`, and rewrites them in our own words. A row that lost its
-   status is listed as *Withdrawn*.
+   confirmed* that differ from the log on `main`, with the validator's corrections, and rewrites them in our
+   own words. A collector row that lost its status is listed as *Withdrawn*; a row of the original log stays
+   as it is until it is *Confirmed* or *Partly confirmed*.
 2. Judge the likely duplicates of live incidents that the script prints, and check where new incidents are drawn.
 3. Merge the files into a scratch copy, build the data and run `npm test`.
 4. Push the files to the `tracker-data` branch.
@@ -40,3 +41,4 @@ does not run, the site keeps the last published files.
 **Change history.**
 - 2026-12-29: created.
 - 2026-12-30: model, time and cost logged for each run.
+- 2026-12-30: corrections to rows of the original log are published too, not only their status.
