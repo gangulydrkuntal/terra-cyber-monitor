@@ -45,6 +45,16 @@ export default function App({data, model, world, lastLoaded, newIds}) {
     document.addEventListener('pointerdown', out); addEventListener('keydown', esc);
     return () => { document.removeEventListener('pointerdown', out); removeEventListener('keydown', esc); };
   }, [mapMenu]);
+  // The incident window closes on Escape or a click outside it. Clicks on the map itself are handled by onSelect, so
+  // dragging the map keeps it open. Capture phase: a click on another incident closes this one first, then opens that one.
+  const detailRef = useRef(null);
+  useEffect(() => {
+    if (!selected) return;
+    const out = e => { if (!detailRef.current?.contains(e.target) && !e.target.matches?.('.mapwrap, #deckgl-wrapper, #deckgl-wrapper *')) setSelected(null); };
+    const esc = e => e.key === 'Escape' && setSelected(null);
+    document.addEventListener('click', out, true); addEventListener('keydown', esc);
+    return () => { document.removeEventListener('click', out, true); removeEventListener('keydown', esc); };
+  }, [selected]);
 
   useEffect(() => { setTo(maxD); }, [maxD]);
   const months = useMemo(() => monthsBetween(minD.slice(0, 7), maxD.slice(0, 7)), [minD, maxD]);
@@ -303,8 +313,8 @@ export default function App({data, model, world, lastLoaded, newIds}) {
             </>}
           </div>
           {selected && (
-            <div className="detail">
-              <button className="x" onClick={() => setSelected(null)}>×</button>
+            <div className="detail" ref={detailRef} role="dialog" aria-label="Incident details">
+              <button className="x" onClick={() => setSelected(null)} aria-label="Close" title="Close">×</button>
               <div className="d-h">{selected.victim}</div>
               <div className="d-sub">{selected.date} · {selected.place} <span className="tag">{PREC_LABEL[selected.precision] || selected.precision + '-level location'}</span></div>
               {selected.locSource && <div className="d-sub muted">Location from: {selected.locSource}{selected.locConfidence != null && selected.locConfidence < 1 ? ` (name match ${Math.round(selected.locConfidence * 100)}%)` : ''}</div>}

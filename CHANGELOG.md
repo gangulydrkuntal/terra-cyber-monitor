@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-12-30
+
+- Fixed: the incident window on the map stayed open. It now closes with a click or tap anywhere outside it, with Escape,
+  or with its × button, which was hidden behind the Layers button on phones. Dragging or zooming keeps it open.
+- The whole blinking ring opens its incident, not only the small dot in the middle.
+- Clicks on the map are no longer lost on devices that draw slowly.
+
 ## 2026-12-29
 
 - Fixed: the page froze for several seconds while loading and after each filter change, because keeping stacked dots on
