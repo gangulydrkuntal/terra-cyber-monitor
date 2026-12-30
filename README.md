@@ -61,6 +61,13 @@ Changes reach `main` only through pull requests that the owner merges; nothing m
 See [SECURITY.md](SECURITY.md) for the protections and the repository settings to turn on, and
 [CHANGELOG.md](CHANGELOG.md) for what changed when.
 
+## Visitor count
+
+The live site counts visits with [GoatCounter](https://www.goatcounter.com), without cookies or IP addresses being
+stored. It sends the page address, the site you came from, and your screen size; the counter works out your country and
+browser. To leave your own browser out, open the
+[site with `#dont-count-me`](https://gangulydrkuntal.github.io/terra-cyber-monitor/#dont-count-me) once.
+
 ## Layout
 
 ```

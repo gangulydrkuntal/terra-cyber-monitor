@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-30
+
+- The live site counts visits with GoatCounter, without cookies. README says what is sent and how to opt out.
+
 ## 2026-12-29
 
 - Fixed: the page froze for several seconds while loading and after each filter change, because keeping stacked dots on
