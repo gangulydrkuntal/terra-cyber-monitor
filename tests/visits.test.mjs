@@ -1,19 +1,17 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {COUNTER, visitUrl} from '../src/visits.js';
+import {firstToday} from '../src/visits.js';
 
-const params = o => new URL(visitUrl(o)).searchParams;
+const memory = () => { const m = new Map(); return {getItem: k => m.get(k) ?? null, setItem: (k, v) => m.set(k, v)}; };
 
-test('a visit is sent to the counter for the home page', () => {
-  assert.ok(visitUrl().startsWith(COUNTER + '?'));
-  assert.equal(params().get('p'), '/');
+test('a browser counts once a day and again the next day', () => {
+  const store = memory();
+  assert.equal(firstToday(store, new Date('2026-12-30T09:00:00Z')), true);
+  assert.equal(firstToday(store, new Date('2026-12-30T23:59:00Z')), false);
+  assert.equal(firstToday(store, new Date('2026-12-31T00:01:00Z')), true);
 });
 
-test('the referring page is sent without its query string, which can hold private details', () => {
-  assert.equal(params({referrer: 'https://medium.com/@someone/post?token=abc#x'}).get('r'), 'https://medium.com/@someone/post');
-});
-
-test('no referrer is sent for direct visits, the site itself or odd addresses', () => {
-  for (const referrer of ['', 'https://gangulydrkuntal.github.io/other/', 'android-app://com.example/', 'not a url'])
-    assert.equal(params({referrer}).get('r'), null);
+test('a visit still counts when the browser blocks storage', () => {
+  assert.equal(firstToday(null), true);
+  assert.equal(firstToday({getItem() { throw new Error('blocked'); }}), true);
 });

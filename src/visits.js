@@ -1,17 +1,18 @@
-// Counts one visit when the page opens, using GoatCounter (https://www.goatcounter.com). No cookies and no
-// personal profile. It only asks for a one-pixel image: no outside script runs on this page, because the
-// assistant keeps the visitor's own AI key in this browser.
-export const COUNTER = 'https://terra-cyber-monitor.goatcounter.com/count';
+// Counts visits with GitHub alone: the page asks for a tiny file attached to this repo's "visit-counter" release,
+// and GitHub counts its downloads. That number is public. Each browser asks at most once a day (UTC). No cookies
+// are sent, nothing about the visitor is added to the request, and no outside script runs on this page.
+export const COUNTER = 'https://github.com/gangulydrkuntal/terra-cyber-monitor/releases/download/visit-counter/visit.txt';
 const LIVE_HOST = 'gangulydrkuntal.github.io'; // local copies, previews and forks are not counted
-const OFF = 'visits:off';
+const OFF = 'visits:off', LAST = 'visits:last-day';
 
-export function visitUrl({referrer = '', host = LIVE_HOST, screen, now = Date.now()} = {}) {
-  let from = '';
-  try { const u = new URL(referrer); if (/^https?:$/.test(u.protocol) && u.host !== host) from = u.origin + u.pathname; } catch { /* opened directly */ }
-  const q = new URLSearchParams({p: '/', t: 'Global Cyber Attack Monitor', rnd: String(now)});
-  if (from) q.set('r', from);
-  if (screen) q.set('s', [screen.width, screen.height, window.devicePixelRatio || 1].join(','));
-  return `${COUNTER}?${q}`;
+// True the first time it is asked on a given day. Without storage it can't tell, so every opening counts.
+export function firstToday(store, now = new Date()) {
+  const today = now.toISOString().slice(0, 10);
+  try {
+    if (store.getItem(LAST) === today) return false;
+    store.setItem(LAST, today);
+  } catch { /* storage blocked */ }
+  return true;
 }
 
 // Opening the site once with #dont-count-me leaves this browser out from then on; #count-me undoes it.
@@ -42,7 +43,9 @@ function say(text) {
 export function countVisit() {
   addEventListener('hashchange', readChoice);
   if (readChoice() || location.hostname !== LIVE_HOST || navigator.webdriver) return;
-  const img = new Image();
-  img.referrerPolicy = 'no-referrer';
-  img.src = visitUrl({referrer: document.referrer, screen: window.screen});
+  let store = null;
+  try { store = window.localStorage; } catch { /* storage blocked */ }
+  if (!firstToday(store)) return;
+  // The answer can't be read from here and isn't needed: asking for the file is what counts.
+  fetch(COUNTER, {mode: 'no-cors', credentials: 'omit', cache: 'no-store', referrerPolicy: 'no-referrer'}).catch(() => {});
 }

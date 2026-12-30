@@ -63,9 +63,10 @@ See [SECURITY.md](SECURITY.md) for the protections and the repository settings t
 
 ## Visitor count
 
-The live site counts visits with [GoatCounter](https://www.goatcounter.com), without cookies or IP addresses being
-stored. It sends the page address, the site you came from, and your screen size; the counter works out your country and
-browser. To leave your own browser out, open the
+The live site counts visits with GitHub alone. Once a day, each browser requests a tiny file attached to the
+[visit counter release](https://github.com/gangulydrkuntal/terra-cyber-monitor/releases/tag/visit-counter), and the
+file's public download count is the number of visits. No cookies are sent and no visitor details are collected by this
+project. To leave your own browser out, open the
 [site with `#dont-count-me`](https://gangulydrkuntal.github.io/terra-cyber-monitor/#dont-count-me) once.
 
 ## Layout
