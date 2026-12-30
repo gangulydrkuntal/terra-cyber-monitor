@@ -45,3 +45,4 @@ All third-party actions are pinned to full commit SHAs.
 | `src/analysis.js` | spatial statistics and the land-constrained point spread |
 | `src/AgentOps.jsx` | the Agents at work pop-up |
 | `src/Chart.jsx` | ECharts wrapper |
+| `src/visits.js` | counts one visit per browser per day through the download count of a GitHub release file; only on the live site |

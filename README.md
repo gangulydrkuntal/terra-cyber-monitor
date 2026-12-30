@@ -61,6 +61,14 @@ Changes reach `main` only through pull requests that the owner merges; nothing m
 See [SECURITY.md](SECURITY.md) for the protections and the repository settings to turn on, and
 [CHANGELOG.md](CHANGELOG.md) for what changed when.
 
+## Visitor count
+
+The live site counts visits with GitHub alone. Once a day, each browser requests a tiny file attached to the
+[visit counter release](https://github.com/gangulydrkuntal/terra-cyber-monitor/releases/tag/visit-counter), and the
+file's public download count is the number of visits. No cookies are sent and no visitor details are collected by this
+project. To leave your own browser out, open the
+[site with `#dont-count-me`](https://gangulydrkuntal.github.io/terra-cyber-monitor/#dont-count-me) once.
+
 ## Layout
 
 ```

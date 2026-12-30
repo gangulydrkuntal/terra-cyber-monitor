@@ -4,6 +4,7 @@ import {feature} from 'topojson-client';
 import App from './App.jsx';
 import AgentOps from './AgentOps.jsx';
 import './styles.css';
+import {countVisit} from './visits.js';
 
 const POLL_MS = 5 * 60 * 1000; // the daily job and merges redeploy the data; open pages check every 5 minutes
 const j = u => fetch(u, {cache: 'no-store'}).then(r => { if (!r.ok) throw new Error(u + ' ' + r.status); return r.json(); });
@@ -52,4 +53,5 @@ function Root() {
     {agentsOpen && <AgentOps data={state.data} world={state.world} onClose={() => setAgentsOpen(false)} />}
   </>;
 }
+countVisit();
 createRoot(document.getElementById('root')).render(<StrictMode><Root /></StrictMode>);
