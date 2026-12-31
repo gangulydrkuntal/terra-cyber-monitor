@@ -15,7 +15,7 @@ and checked.
 
 | Area | What you get |
 |---|---|
-| Map | 2D map and 3D globe; incident dots coloured by attack family or sector; heatmap, 3D hexagon density, country totals; pulsing rings for the last 3 days; fly-to and detail panel on click; month-by-month playback |
+| Map | 2D map and 3D globe; incident dots coloured by attack family or sector; heatmap, 3D hexagon density, country totals; fly-to and detail panel on click; month-by-month time-lapse with blinking rings on each month's newest incidents |
 | Filters | Sectors, Dates and Layers menus on the map; side panel (a drawer on phones) for region, country, attack family, vector, incident type, severity, outage, location precision, threat actor, source strength and free text |
 | Spatial analysis | Getis-Ord Gi* hot and cold spots with false-discovery-rate control, emerging hot-spot trends, global Moran's I, DBSCAN clusters |
 | Prediction | chance of at least one reported incident in the next 30 days for every place × sector pair, backtested against a simple baseline |

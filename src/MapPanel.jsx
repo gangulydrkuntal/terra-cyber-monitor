@@ -41,18 +41,12 @@ const SEQ = [[22, 44, 82], [20, 62, 120], [23, 87, 172], [35, 112, 205], [51, 14
 const INITIAL = {longitude: 20, latitude: 28, zoom: 1.35, pitch: 0, bearing: 0};
 // deck.gl ignores a click that takes over 250 ms. When a device draws slowly even a quick tap takes longer, so allow more time.
 const EVENTS = {click: {time: 700}};
+// dots are small, so each has a larger clickable disc (radius in pixels); a blinking ring is clickable all over
+const HIT = {dot: 11, ring: 18};
 
 export default function MapPanel({world, incidents, positions, layers, mode, gi, clusters, risk, riskSource, selected, onSelect, recentIds, choropleth, flyTo, groupBy = 'family'}) {
   const [view, setView] = useState(INITIAL);
   const [tick, setTick] = useState(0);
-  useEffect(() => { // pulse animation for recent / live incidents
-    let raf, last = 0, prev = 0, wait = 40;
-    // when drawing a frame is slow (no graphics card, old phone), pulse less often so the page stays responsive
-    const loop = t => { const gap = t - prev; prev = t; if (gap > 100 && gap < 5000) wait = gap * 8; else if (gap < 30) wait = Math.max(40, wait * 0.98);
-      if (t - last > wait) { setTick(t / 1000); last = t; } raf = requestAnimationFrame(loop); };
-    raf = requestAnimationFrame(loop);
-    return () => cancelAnimationFrame(raf);
-  }, []);
   useEffect(() => {
     if (flyTo) setView(v => ({...v, longitude: flyTo[0], latitude: flyTo[1], zoom: Math.max(v.zoom, flyTo[2] || 3.5), transitionDuration: 1200, transitionInterpolator: new FlyToInterpolator()}));
   }, [flyTo]);
@@ -61,6 +55,16 @@ export default function MapPanel({world, incidents, positions, layers, mode, gi,
   const geo = useMemo(() => incidents.filter(d => d.lon != null), [incidents]);
   const pos = d => positions.get(d.id) || [d.lon, d.lat];
   const recent = useMemo(() => geo.filter(d => recentIds.has(d.id)), [geo, recentIds]);
+  const blinking = layers.points && recent.length > 0;
+  useEffect(() => { // ring animation; runs only while there are rings to draw
+    if (!blinking) return;
+    let raf, last = 0, prev = 0, wait = 40;
+    // when drawing a frame is slow (no graphics card, old phone), pulse less often so the page stays responsive
+    const loop = t => { const gap = t - prev; prev = t; if (gap > 100 && gap < 5000) wait = gap * 8; else if (gap < 30) wait = Math.max(40, wait * 0.98);
+      if (t - last > wait) { setTick(t / 1000); last = t; } raf = requestAnimationFrame(loop); };
+    raf = requestAnimationFrame(loop);
+    return () => cancelAnimationFrame(raf);
+  }, [blinking]);
   const globe = mode === 'globe';
   const maxChoro = choropleth ? Math.max(1, ...choropleth.values()) : 1;
 
@@ -97,10 +101,10 @@ export default function MapPanel({world, incidents, positions, layers, mode, gi,
     getFillColor: r => [235, 70 + (1 - r.prob) * 150, 70, 220], updateTriggers: {getElevation: [riskSource, globe]},
   }));
   if (layers.points) {
-    // invisible disc under each blinking ring, so a click anywhere on the ring opens its incident, not only on the small dot
+    // invisible disc under each dot, so a click close to it, or anywhere on its blinking ring, opens the incident
     L.push(new ScatterplotLayer({
-      id: 'ring-hit', data: recent, getPosition: pos, radiusUnits: 'pixels', getRadius: 18, getFillColor: [0, 0, 0, 1], pickable: true,
-      updateTriggers: {getPosition: positions},
+      id: 'dot-hit', data: geo, getPosition: pos, radiusUnits: 'pixels', getRadius: d => recentIds.has(d.id) ? HIT.ring : HIT.dot, getFillColor: [0, 0, 0, 0], pickable: true,
+      updateTriggers: {getPosition: positions, getRadius: recentIds},
     }));
     L.push(new ScatterplotLayer({
       id: 'points', data: geo, pickable: true, stroked: true, radiusUnits: 'pixels',
@@ -121,23 +125,23 @@ export default function MapPanel({world, incidents, positions, layers, mode, gi,
 
   // Incident text comes from outside feeds: escape it before it goes into tooltip HTML.
   const e = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
-  // Incident under the pointer, or null. Rings overlap in busy places, so on a ring take the one whose dot is nearest.
+  // Incident under the pointer, or null. Discs overlap in busy places, so take the one whose dot is nearest.
   const incidentAt = ({object, layer, viewport, x, y}) => {
     if (!object || layer?.id === 'points') return object || null;
-    if (layer?.id !== 'ring-hit') return null;
+    if (layer?.id !== 'dot-hit') return null;
     if (globe || !viewport) return object;
     let best = object, min = Infinity;
-    for (const d of recent) {
+    for (const d of geo) {
       const [px, py] = viewport.project(pos(d)), dist = Math.hypot(px - x, py - y);
       if (dist < min) { min = dist; best = d; }
     }
     return best;
   };
   const tooltip = info => {
-    const {layer} = info, object = layer?.id === 'ring-hit' ? incidentAt(info) : info.object;
+    const {layer} = info, object = layer?.id === 'dot-hit' ? incidentAt(info) : info.object;
     if (!object || !layer) return null;
     const box = html => ({html, style: {background: 'rgba(10,16,30,0.96)', color: '#e8edf5', border: '1px solid rgba(255,255,255,.12)', borderRadius: '8px', fontSize: '12px', padding: '8px 10px', maxWidth: '320px'}});
-    if (layer.id === 'points' || layer.id === 'ring-hit') return box(`<b>${e(object.victim)}</b><br/>${e(object.date)} · ${e(object.place)}<br/><span style="color:#8d99ae">${e(object.sectorGroup)} · ${e(object.vector)}<br/>${e(object.strength || '')}</span><br/>${e(object.what.slice(0, 140))}`);
+    if (layer.id === 'points' || layer.id === 'dot-hit') return box(`<b>${e(object.victim)}</b><br/>${e(object.date)} · ${e(object.place)}<br/><span style="color:#8d99ae">${e(object.sectorGroup)} · ${e(object.vector)}<br/>${e(object.strength || '')}</span><br/>${e(object.what.slice(0, 140))}`);
     if (layer.id === 'hex') return box(`<b>${object.count ?? object.points?.length}</b> incidents in this hexagon`);
     if (layer.id === 'gistar') return box(`<b>${object.cls > 0 ? 'Hot' : 'Cold'} spot</b> (${object.conf}% confidence, FDR-corrected)<br/>Gi* z = ${object.z.toFixed(2)} · ${object.n} incidents in cell${object.label ? `<br/>Trend: <b>${e(object.label)}</b>` : ''}`);
     if (layer.id === 'clusters') return box(`<b>Cluster C${object.id + 1}</b>: ${object.n} incidents<br/>${e(object.sectors.map(s => s[0] + ' ' + s[1]).join(', '))}`);

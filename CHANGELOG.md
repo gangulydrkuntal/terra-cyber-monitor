@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-12-31
+
+- Blinking rings appear on the map only while the month-by-month time-lapse plays, on the newest 3 days of each month
+  shown. The rest of the time the map is still.
+- The time-lapse shows its last month for as long as the others.
+- A click or tap up to about 10 pixels from a dot's centre opens its incident.
+
 ## 2026-12-30
 
 - The live site counts visits through the public download count of a small GitHub release file, once a day per browser

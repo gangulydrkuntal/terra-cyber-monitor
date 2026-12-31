@@ -64,11 +64,12 @@ export default function App({data, model, world, lastLoaded, newIds}) {
     if (!playing) return;
     let i = 0;
     const tickFn = () => {
+      if (i >= months.length) { setPlaying(false); return; } // the last month stays up for a full step too
       const m = months[i];
       const start = months[Math.max(0, i - 2)];
       const [yy, mm] = m.split('-').map(Number); const last = new Date(Date.UTC(yy, mm, 0)).toISOString().slice(0, 10);
       setFrom(start + '-01'); setTo(i === months.length - 1 ? maxD : last);
-      i++; if (i >= months.length) { setPlaying(false); }
+      i++;
     };
     tickFn();
     const h = setInterval(tickFn, 1400);
@@ -132,10 +133,12 @@ export default function App({data, model, world, lastLoaded, newIds}) {
     return [...m.values()];
   }, [riskSource, preds, hk, sel.sectorGroup]);
 
+  // blinking rings: only during the month-by-month time-lapse, on the newest 3 days of the month being shown
   const recentIds = useMemo(() => {
-    const cut = new Date(new Date(maxD).getTime() - 3 * 864e5).toISOString().slice(0, 10);
-    return new Set(filtered.filter(d => d.date >= cut || newIds.has(d.id) || d.live).map(d => d.id));
-  }, [filtered, maxD, newIds]);
+    if (!playing) return new Set();
+    const cut = new Date(new Date(to).getTime() - 3 * 864e5).toISOString().slice(0, 10);
+    return new Set(filtered.filter(d => d.date >= cut).map(d => d.id));
+  }, [filtered, to, playing]);
 
   const select = d => { setSelected(d); if (d && d.lon != null) setFlyTo([d.lon, d.lat, d.precision === 'hq' || d.precision === 'site' ? 7 : d.precision === 'city' ? 5 : 3.5, Date.now()]); };
 
@@ -309,7 +312,7 @@ export default function App({data, model, world, lastLoaded, newIds}) {
             {legendOpen && <>
             {Object.entries(groupBy === 'sector' ? SECTOR_COLORS : FAMILY_COLORS).map(([k, c]) => <span key={k}><i style={{background: rgb(c)}} />{k}</span>)}
             {layers.gistar && <><span><i style={{background: '#eb4646'}} />Hot spot</span><span><i style={{background: '#286ee1'}} />Cold spot</span></>}
-            <span className="muted">Big dots = major · rings = last 3 days or live</span>
+            <span className="muted">Big dots = major{playing ? ' · blinking = newest 3 days shown' : ''}</span>
             </>}
           </div>
           {selected && (

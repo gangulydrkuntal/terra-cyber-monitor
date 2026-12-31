@@ -17,7 +17,7 @@ deployed `data/live.json`.
 4. Build and deploy to GitHub Pages.
 
 **Outputs.** An updated site and `data/live.json` on the site. Live incidents are marked as live in
-the data and get a pulsing ring.
+the data.
 
 **Permissions and guardrails.** Read-only access to the repository contents; Pages write only; no
 secrets; never commits; actions pinned to commit SHAs; feed text is escaped before display and only
