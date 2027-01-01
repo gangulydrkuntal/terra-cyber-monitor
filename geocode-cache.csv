@@ -1,2 +1,6 @@
 key,victim,country,lat,lon,precision,label,source,confidence,status,note
 https://jouhourouei.clipmaster.jp/cases/7b0a186948548481,"Museum of Nature and Human Activities, Hyogo (seminar club mail service)",Japan,34.88444,135.22694,city,"Sanda, Hyogo, Japan","Seat or main site of the organisation, GeoNames position",0.9,ok,
+https://cyberoutages.com/incident/yonsei-university-mirae-campus-website-data-breach-dec29-2026,Yonsei University Mirae Campus (website),South Korea,37.35139,127.94528,city,"Wonju, Gangwon, South Korea",GeoNames towns (explicit place in report),0.9,ok,
+Siheung Industrial Promotion Agency (시흥산업진흥원)|2026-12-31,Siheung Industrial Promotion Agency (시흥산업진흥원),South Korea,37.38748,126.75262,city,"Siheung, Gyeonggi, South Korea","Town named in the report, position from aroundus.com",0.9,ok,
+https://cyberoutages.com/incident/gyeonggi-disability-opportunity-income-data-breach-dec2026,"Gyeonggi Province (disability opportunity income, via contractor)",South Korea,37.29111,127.00889,city,"Suwon, Gyeonggi, South Korea","Seat or main site of the organisation, GeoNames position",0.9,ok,
+https://en-base.pref.ehime.jp/archives/103415,"E:N BASE, Ehime Prefecture (via knotPLACE)",Japan,33.83916,132.76574,city,"Matsuyama, Ehime, Japan","Seat or main site of the organisation, GeoNames position",0.9,ok,
