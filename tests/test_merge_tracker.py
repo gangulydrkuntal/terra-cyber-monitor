@@ -1,13 +1,13 @@
 """Checks how the publisher's daily files are added to the log. Run: npm test"""
 import csv, shutil, sys, tempfile, unittest
-from datetime import date
+from datetime import date, timedelta
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "pipeline"))
 from merge_tracker import Bad, merge, read, write
 
-DAY = date(2026, 12, 31)
+DAY = date.today()  # as in the build; a fixed day would refuse incidents reported after it
 LOG = ("attacks.csv", "same-incident.csv", "geocode-cache.csv")
 
 class Merge(unittest.TestCase):
@@ -43,7 +43,7 @@ class Merge(unittest.TestCase):
 
     def test_bad_rows_are_refused(self):
         for bad in ({"Verification": "Unverified"}, {"Verification": ""}, {"Reported date": "30/12/2026"}, {"Reported date": "2026-13-40"},
-                    {"Reported date": "2027-06-01"}, {"Record": "javascript:alert(1)"}, {"Primary sources": "https://a.org | data:x"},
+                    {"Reported date": str(DAY + timedelta(days=2))}, {"Record": "javascript:alert(1)"}, {"Primary sources": "https://a.org | data:x"},
                     {"What happened": "<script>x</script>"}, {"Impact": "x" * 500}, {"Country": ""}):
             with self.subTest(bad): self.refused({**self.row, **bad})
         self.refused(self.row, self.row)
