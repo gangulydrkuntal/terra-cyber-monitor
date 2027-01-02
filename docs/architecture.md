@@ -6,7 +6,7 @@ everything heavier is computed ahead of time by a Python pipeline. There is no s
 ## Data flow
 
 1. **Collect.** The collector agent (daily) adds newly reported incidents to the project's incident log.
-   The live feed job (daily, 10:17 UTC) reads the CyberOutages RSS feed directly.
+   The live feed job (part of every site build) reads the CyberOutages RSS feed directly.
 2. **Check.** The validator agent (daily) cross-checks sources and records a verification status.
 3. **Publish.** The publisher agent (daily) runs `pipeline/sync_log.py`, which copies the rows the validator marked
    *Confirmed* or *Partly confirmed*, in our own words, to data files on the `tracker-data` branch. *Unverified*, *Single source* and
@@ -27,7 +27,8 @@ everything heavier is computed ahead of time by a Python pipeline. There is no s
 
 | Workflow | Trigger | Permissions | Does |
 |---|---|---|---|
-| `deploy.yml` | push to `main`, daily 10:17 UTC, manual | read contents, write Pages | checked incidents from `tracker-data`, live feed, pipeline, build, deploy; skips while Pages is off; never commits |
+| `deploy.yml` | push to `main`, `start-build.yml`, daily 10:17 UTC (backup), manual | read contents, write Pages | checked incidents from `tracker-data`, live feed, pipeline, build, deploy; skips while Pages is off; never commits |
+| `start-build.yml` (on `tracker-data`) | push to `tracker-data` | start workflows | starts `deploy.yml` on `main` as soon as checked incidents are saved |
 | `pr-guard.yml` | every pull request | read contents, write PR labels and comments | screens the PR without running its code |
 | `codeql.yml` | push, pull request, weekly | read contents and actions, write security events | static analysis of JavaScript, Python and workflows |
 | `geolocate.yml` | manual | read contents | head-office lookups; uploads the cache as an artifact, never commits |

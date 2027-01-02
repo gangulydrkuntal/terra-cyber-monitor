@@ -7,7 +7,8 @@ Please report vulnerabilities privately through **Security → Report a vulnerab
 
 - `main` only changes through pull requests that the owner merges; nothing merges automatically.
 - Checked incidents are published daily from the `tracker-data` branch. The build reads three named data files from
-  it, refuses anything unexpected (`pipeline/merge_tracker.py`) and never runs code from that branch.
+  it, refuses anything unexpected (`pipeline/merge_tracker.py`) and never runs code from that branch. The branch's one
+  workflow, `start-build.yml`, only starts `deploy.yml` on `main`; it can start workflows and nothing else.
 - The deploy workflow never runs on pull requests, has read-only repository access and uses no secrets.
 - **PR guard** (`.github/workflows/pr-guard.yml`) screens every pull request without running its code:
   account age and history, first-time contributors, changes to workflows, dependencies or pipeline

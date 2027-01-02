@@ -1,5 +1,10 @@
 # Changelog
 
+## 2027-01-02
+
+- Checked incidents reach the map a few minutes after the Publisher saves them. Before, they waited for GitHub's daily
+  build, which starts hours late. The daily build stays as a backup.
+
 ## 2026-12-30
 
 - The live site counts visits through the public download count of a small GitHub release file, once a day per browser

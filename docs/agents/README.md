@@ -7,8 +7,8 @@ on the project's incident log; three are GitHub Actions in this repository.
 |---|---|---|---|---|
 | [Collector](collector.md) | Scheduled AI agent | Daily 07:41 London | incident log (new rows, *Unverified*) | none |
 | [Validator](validator.md) | Scheduled AI agent | Daily 08:41 London | verification columns of the log | owner reviews *Disputed* rows |
-| [Publisher](publisher.md) | Scheduled AI agent | Daily 09:23 London | data files on the `tracker-data` branch | none for checked rows |
-| [Live feed job](live-feed.md) | GitHub Action | Daily 10:17 UTC | the deployed site only | none (never commits) |
+| [Publisher](publisher.md) | Scheduled AI agent | Daily 09:53 London | data files on the `tracker-data` branch | none for checked rows |
+| [Live feed job](live-feed.md) | GitHub Action | After each publish, and daily 10:17 UTC | the deployed site only | none (never commits) |
 | [Ask the monitor](ask-the-monitor.md) | Agent network in the visitor's browser | When a visitor asks | that visitor's view only | the visitor |
 | [PR guard](pr-guard.md) | GitHub Action | Every pull request | PR labels and one comment | owner approves high-risk PRs |
 | [Head-office finder](head-office-finder.md) | Script + GitHub Action | By hand | an artifact with `data/geocode-cache.csv` | owner reviews matches, merges via PR |
