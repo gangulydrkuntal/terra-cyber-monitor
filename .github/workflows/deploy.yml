@@ -1,7 +1,8 @@
 name: Build and deploy dashboard
 
-# Runs on every merge to main and once a day at 10:17 UTC (after the daily collector, validator and publisher).
-# The daily run pulls new incidents from the
+# Runs on every merge to main and as soon as the publisher saves checked incidents (start-build.yml on the
+# `tracker-data` branch starts it). The daily run at 10:17 UTC is the backup; GitHub often starts it hours late.
+# Every run pulls new incidents from the
 # CyberOutages RSS feed, adds the checked incidents from the `tracker-data` branch and redeploys GitHub
 # Pages. It never commits to the repository, so main only changes through reviewed pull requests.
 on:

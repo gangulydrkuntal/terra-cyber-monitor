@@ -2,8 +2,8 @@
 
 **Purpose.** Show new incidents from the CyberOutages feed on the site once a day, without changing the repository.
 
-**Trigger and schedule.** GitHub Action `deploy.yml`, daily at 10:17 UTC (after the collector, validator and publisher), plus every merge to `main`
-and manual runs. Skips quietly while GitHub Pages is off.
+**Trigger and schedule.** GitHub Action `deploy.yml`, as soon as the [publisher](publisher.md) saves checked incidents, plus every merge to `main`
+and manual runs. A daily run set for 10:17 UTC is the backup; GitHub often starts it hours late. Skips quietly while GitHub Pages is off.
 
 **Inputs.** `https://cyberoutages.com/feed.xml` and the incident pages it links to; the previously
 deployed `data/live.json`.
@@ -37,3 +37,4 @@ build is skipped with a notice.
 - 2026-12-22: switched to daily at 09:17 UTC, as asked by the owner.
 - 2026-12-23: summaries in our own words, also applied to live rows restored from the site.
 - 2026-12-29: moved to 10:17 UTC, after the publisher.
+- 2027-01-02: also starts as soon as the publisher saves checked incidents.

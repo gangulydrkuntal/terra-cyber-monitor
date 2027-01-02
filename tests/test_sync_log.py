@@ -18,7 +18,7 @@ class Update(unittest.TestCase):
     def run_with(self, **sheet):
         row = {**self.old, "Summary by": "", "Added by": "", **sheet}
         with contextlib.redirect_stdout(io.StringIO()): out, _ = update(self.log, [row], self.cols)
-        merge_rows(self.log, [r for r in out if r not in self.log], date(2026, 12, 31))  # must pass the checks of the build
+        merge_rows(self.log, [r for r in out if r not in self.log], date.today())  # must pass the checks of the build
         return {(r["Record"], r["Victim"]): r for r in out}.get((self.old["Record"], self.old["Victim"]))
 
     def test_corrections_to_the_original_log_are_taken(self):
