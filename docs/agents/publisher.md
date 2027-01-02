@@ -11,7 +11,8 @@ site's daily build at 10:17 UTC.
 1. `pipeline/sync_log.py --out data/tracker` picks the rows the validator marked *Confirmed* or *Partly
    confirmed* that differ from the log on `main`, with the validator's corrections, and rewrites them in our
    own words. A collector row that lost its status is listed as *Withdrawn*; a row of the original log stays
-   as it is until it is *Confirmed* or *Partly confirmed*.
+   as it is until it is *Confirmed* or *Partly confirmed*. Rows still flagged for the
+   [second check](second-check.md) are held back.
 2. Judge the likely duplicates of live incidents that the script prints, and check where new incidents are drawn.
 3. Merge the files into a scratch copy, build the data and run `npm test`.
 4. Push the files to the `tracker-data` branch.
