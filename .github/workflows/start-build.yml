@@ -1,0 +1,24 @@
+name: Start the site build
+
+# Runs as soon as the publisher pushes newly checked incidents to this branch, so they reach the map in a few
+# minutes instead of waiting for GitHub's daily schedule, which starts hours late.
+# It only starts deploy.yml on main. That build uses main's code and checks the data files itself
+# (pipeline/merge_tracker.py). Nothing on this branch is checked out or run here.
+# GitHub reads push workflows from the pushed branch, so this file has to live on `tracker-data`.
+on:
+  push:
+    branches: [tracker-data]
+
+permissions:
+  actions: write
+
+jobs:
+  start:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Start deploy.yml on main
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: gh workflow run deploy.yml --ref main
